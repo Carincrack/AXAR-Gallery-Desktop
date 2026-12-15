@@ -1,0 +1,12 @@
+/target/
+**/target/
+*.pdb
+# secretos: NUNCA al repositorio
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.axaraccess
+/dist/
+/.tmp/

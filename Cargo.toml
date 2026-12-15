@@ -1,0 +1,33 @@
+# AXAR Gallery Desktop: aplicación de escritorio nativa para Windows, en Rust.
+# Un workspace con módulos independientes (ver docs/ARQUITECTURA.md).
+[workspace]
+resolver = "2"
+members = [
+    "crates/axar-core",
+    "crates/axar-imaging",
+    "crates/axar-imagekit",
+    "crates/axar-sync",
+    "crates/axar-secrets",
+    "crates/axar-update",
+    "crates/axar-ui",
+    "crates/axar-app",
+    "crates/axar-tools",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "UNLICENSED"
+rust-version = "1.80"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Las pruebas de imagen son lentas sin optimizar
+[profile.test]
+opt-level = 2
