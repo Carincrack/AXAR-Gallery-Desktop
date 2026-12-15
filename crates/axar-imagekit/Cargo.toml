@@ -2,7 +2,23 @@
 name = "axar-imagekit"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
+description = "Almacén de la galería: trait Almacen, cliente real de ImageKit (HTTPS/rustls) e ImageKit falso con inyección de fallos (feature testkit)."
+
+[features]
+# ImageKit FALSO en memoria con inyección de fallos y compuertas para carreras (pruebas y modo demo).
+testkit = []
 
 [dependencies]
+axar-core = { path = "../axar-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+zeroize = "1"
+# Cliente HTTP bloqueante con TLS en Rust (rustls + aws-lc-rs con intercambio post-cuántico, raíces webpki), sin openssl.
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[dev-dependencies]
+axar-imagekit = { path = ".", features = ["testkit"] }

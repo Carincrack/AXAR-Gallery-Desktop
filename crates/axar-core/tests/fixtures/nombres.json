@@ -1,0 +1,137 @@
+[
+  {
+    "entrada": "Atardecer en la Montaña!.jpg",
+    "saneado": "atardecer-en-la-montana",
+    "idValido": false
+  },
+  {
+    "entrada": "../../etc/passwd",
+    "saneado": "etc-passwd",
+    "idValido": false
+  },
+  {
+    "entrada": "..\\..\\win.ini",
+    "saneado": "win",
+    "idValido": false
+  },
+  {
+    "entrada": "",
+    "saneado": "imagen",
+    "idValido": false
+  },
+  {
+    "entrada": "....",
+    "saneado": "imagen",
+    "idValido": false
+  },
+  {
+    "entrada": "Ñandú",
+    "saneado": "nandu",
+    "idValido": false
+  },
+  {
+    "entrada": "ÀÉÎÕÜ çß",
+    "saneado": "aeiou-c",
+    "idValido": false
+  },
+  {
+    "entrada": "İstanbul",
+    "saneado": "istanbul",
+    "idValido": false
+  },
+  {
+    "entrada": "K Kelvin",
+    "saneado": "k-kelvin",
+    "idValido": false
+  },
+  {
+    "entrada": "foto.JPEG",
+    "saneado": "foto",
+    "idValido": false
+  },
+  {
+    "entrada": "foto.tar.gz",
+    "saneado": "foto-tar",
+    "idValido": false
+  },
+  {
+    "entrada": "archivo.abcdef",
+    "saneado": "archivo-abcdef",
+    "idValido": false
+  },
+  {
+    "entrada": "こんにちは",
+    "saneado": "imagen",
+    "idValido": false
+  },
+  {
+    "entrada": "😀 sonrisa 😀",
+    "saneado": "sonrisa",
+    "idValido": false
+  },
+  {
+    "entrada": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "saneado": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "idValido": true
+  },
+  {
+    "entrada": "ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-",
+    "saneado": "ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab-ab",
+    "idValido": false
+  },
+  {
+    "entrada": "-x-",
+    "saneado": "x",
+    "idValido": true
+  },
+  {
+    "entrada": "Título   con\tespacios\n",
+    "saneado": "titulo-con-espacios",
+    "idValido": false
+  },
+  {
+    "entrada": "Œuvre ﬁnale",
+    "saneado": "uvre-nale",
+    "idValido": false
+  },
+  {
+    "entrada": "ǅemal",
+    "saneado": "emal",
+    "idValido": false
+  },
+  {
+    "entrada": "Σίσυφος",
+    "saneado": "imagen",
+    "idValido": false
+  },
+  {
+    "entrada": "mañana.PNG",
+    "saneado": "manana",
+    "idValido": false
+  },
+  {
+    "entrada": "x.",
+    "saneado": "x",
+    "idValido": false
+  },
+  {
+    "entrada": ".oculto",
+    "saneado": "oculto",
+    "idValido": false
+  },
+  {
+    "entrada": "portada-Conceptos",
+    "saneado": "portada-conceptos",
+    "idValido": false
+  },
+  {
+    "entrada": "Tercera Persona",
+    "saneado": "tercera-persona",
+    "idValido": false
+  },
+  {
+    "entrada": "a/b\\c:d*e?f\"g<h>i|j",
+    "saneado": "a-b-c-d-e-f-g-h-i-j",
+    "idValido": false
+  }
+]

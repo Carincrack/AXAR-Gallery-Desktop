@@ -2,7 +2,20 @@
 name = "axar-sync"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 publish.workspace = true
 license.workspace = true
+description = "Persistencia y concurrencia de la galería: cola de operaciones, revisión, reintentos, turno de edición, reconciliación por intención, borradores, archivos sueltos y registro."
+
+[features]
+# Reexporta el ImageKit falso (modo demostración y pruebas de la interfaz).
+testkit = ["axar-imagekit/testkit"]
 
 [dependencies]
+axar-core = { path = "../axar-core" }
+axar-imagekit = { path = "../axar-imagekit" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+axar-imagekit = { path = "../axar-imagekit", features = ["testkit"] }

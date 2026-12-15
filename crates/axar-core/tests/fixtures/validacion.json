@@ -1,0 +1,3102 @@
+[
+  {
+    "nombre": "vacío",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "schemaVersion 2",
+    "manifest": {
+      "schemaVersion": 2,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "schemaVersion debe ser 1"
+    ]
+  },
+  {
+    "nombre": "schemaVersion texto",
+    "manifest": {
+      "schemaVersion": "1",
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "schemaVersion debe ser 1"
+    ]
+  },
+  {
+    "nombre": "revision -1",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": -1,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "revision debe ser un entero ≥ 0"
+    ]
+  },
+  {
+    "nombre": "revision 1.5",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 1.5,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "revision debe ser un entero ≥ 0"
+    ]
+  },
+  {
+    "nombre": "revision 3.0 (entero en JS)",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 3,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "actualizado mal",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": "ayer",
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "actualizado debe ser una fecha o null"
+    ]
+  },
+  {
+    "nombre": "actualizado ISO",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": "2026-12-15T08:00:00.000Z",
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "sin listas",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null
+    },
+    "errores": [
+      "piezas debe ser una lista",
+      "portada debe ser una lista",
+      "marca debe ser una lista",
+      "equipo debe ser una lista"
+    ]
+  },
+  {
+    "nombre": "piezas no es lista",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": {},
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas debe ser una lista"
+    ]
+  },
+  {
+    "nombre": "una lista",
+    "manifest": [],
+    "errores": [
+      "schemaVersion debe ser 1",
+      "revision debe ser un entero ≥ 0",
+      "actualizado debe ser una fecha o null",
+      "piezas debe ser una lista",
+      "portada debe ser una lista",
+      "marca debe ser una lista",
+      "equipo debe ser una lista"
+    ]
+  },
+  {
+    "nombre": "texto",
+    "manifest": "hola",
+    "errores": [
+      "El manifest no es un objeto"
+    ]
+  },
+  {
+    "nombre": "null",
+    "manifest": null,
+    "errores": [
+      "El manifest no es un objeto"
+    ]
+  },
+  {
+    "nombre": "número",
+    "manifest": 7,
+    "errores": [
+      "El manifest no es un objeto"
+    ]
+  },
+  {
+    "nombre": "pieza válida",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "alt en vacío",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "x",
+            "en": ""
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "alt null",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": null,
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "alt solo espacios JS",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "　﻿",
+            "en": "x"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "alt 300 y 301",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "en": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "alt emoji UTF-16",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+            "en": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "autor nadie",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "nadie",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: el autor no está en el equipo"
+    ]
+  },
+  {
+    "nombre": "carpeta equivocada",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/edits/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: la imagen no está en su carpeta (/axar-gallery/piezas/arte)"
+    ]
+  },
+  {
+    "nombre": "ruta con ..",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/../secreto.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: ruta de imagen no válida"
+    ]
+  },
+  {
+    "nombre": "ruta jpeg",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t.jpeg",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: ruta de imagen no válida"
+    ]
+  },
+  {
+    "nombre": "id repetido",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        },
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[1]: id repetido (abc)"
+    ]
+  },
+  {
+    "nombre": "id repetido entre secciones",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": [
+        {
+          "id": "integrante-1",
+          "titulo": "Logo",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/marca/integrante-1.png",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "png",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ]
+    },
+    "errores": [
+      "marca[0]: id repetido (integrante-1)"
+    ]
+  },
+  {
+    "nombre": "id no válido",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "ABC",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: id no válido"
+    ]
+  },
+  {
+    "nombre": "id 65",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: id no válido"
+    ]
+  },
+  {
+    "nombre": "tipo otros",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "otros",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: tipo no válido"
+    ]
+  },
+  {
+    "nombre": "destacada texto",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": "sí",
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: destacada debe ser sí/no"
+    ]
+  },
+  {
+    "nombre": "título vacío pieza",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "   ",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el título"
+    ]
+  },
+  {
+    "nombre": "título 121",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el título"
+    ]
+  },
+  {
+    "nombre": "orden negativo",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": -1,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: orden debe ser un entero ≥ 0"
+    ]
+  },
+  {
+    "nombre": "fechas mal",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "no",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: fechas no válidas"
+    ]
+  },
+  {
+    "nombre": "fecha corta válida",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15",
+          "actualizado": "2026-02-30T10:00:00+02:00",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "imagen sin medidas",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 0,
+            "alto": 1.5,
+            "bytes": "100",
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: ancho debe ser un entero positivo",
+      "piezas[0]: alto debe ser un entero positivo",
+      "piezas[0]: bytes debe ser un entero positivo"
+    ]
+  },
+  {
+    "nombre": "imagen sin fileId ni calidad",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": null
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta fileId",
+      "piezas[0]: falta el informe de calidad"
+    ]
+  },
+  {
+    "nombre": "calidad decision número",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": 5
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta el informe de calidad"
+    ]
+  },
+  {
+    "nombre": "formato jpg",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "jpg",
+            "calidad": {
+              "decision": "webp"
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: formato no válido"
+    ]
+  },
+  {
+    "nombre": "imagen null",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": null
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta la imagen"
+    ]
+  },
+  {
+    "nombre": "imagen texto",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": "x"
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "piezas[0]: falta la imagen"
+    ]
+  },
+  {
+    "nombre": "equipo con foto",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": {
+            "ruta": "/axar-gallery/equipo/ana-1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "equipo foto sin alt",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": {
+            "ruta": "/axar-gallery/equipo/ana-1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "equipo[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "equipo foto en otra carpeta",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": {
+            "ruta": "/axar-gallery/marca/ana-1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "equipo[0]: la imagen no está en su carpeta (/axar-gallery/equipo)"
+    ]
+  },
+  {
+    "nombre": "equipo sin clave imagen",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "x",
+          "nombre": "X",
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "equipo[0]: falta la imagen",
+      "equipo[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "equipo nombre 61",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "equipo[0]: falta el nombre"
+    ]
+  },
+  {
+    "nombre": "equipo nombre vacío",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": " ",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": []
+    },
+    "errores": [
+      "equipo[0]: falta el nombre"
+    ]
+  },
+  {
+    "nombre": "portada válida",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "p0",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/p0.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "p2",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/p2.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 2,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "portada panel 4",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "p4",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/p4.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 4,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": [
+      "portada[0]: el panel debe ser 0, 1, 2 o 3"
+    ]
+  },
+  {
+    "nombre": "portada panel repetido",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "a1",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/a1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 1,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "b1",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/b1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 1,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": [
+      "portada[1]: dos imágenes en el mismo panel (1)"
+    ]
+  },
+  {
+    "nombre": "portada panel 1.5 repetido",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "a1",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/a1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 1.5,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "b1",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/b1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 1.5,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": [
+      "portada[0]: el panel debe ser 0, 1, 2 o 3",
+      "portada[1]: el panel debe ser 0, 1, 2 o 3",
+      "portada[1]: dos imágenes en el mismo panel (1.5)",
+      "portada[0]: orden debe ser un entero ≥ 0",
+      "portada[1]: orden debe ser un entero ≥ 0"
+    ]
+  },
+  {
+    "nombre": "portada sin orden repetido",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "a1",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/a1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "b1",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/b1.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": [
+      "portada[0]: el panel debe ser 0, 1, 2 o 3",
+      "portada[1]: el panel debe ser 0, 1, 2 o 3",
+      "portada[1]: dos imágenes en el mismo panel (undefined)",
+      "portada[0]: orden debe ser un entero ≥ 0",
+      "portada[1]: orden debe ser un entero ≥ 0"
+    ]
+  },
+  {
+    "nombre": "portada título largo",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "p0",
+          "titulo": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/p0.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": [
+      "portada[0]: título demasiado largo"
+    ]
+  },
+  {
+    "nombre": "portada título espacios",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "p0",
+          "titulo": "  ",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/portada/p0.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": [
+      "portada[0]: título demasiado largo"
+    ]
+  },
+  {
+    "nombre": "portada en carpeta de marca",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [
+        {
+          "id": "p0",
+          "titulo": "",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/marca/p0.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "marca": []
+    },
+    "errores": [
+      "portada[0]: la imagen no está en su carpeta (/axar-gallery/portada)"
+    ]
+  },
+  {
+    "nombre": "marca válida",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": [
+        {
+          "id": "m1",
+          "titulo": "Logo",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/marca/m1.png",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "png",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "m2",
+          "titulo": "Logo",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/marca/m2.png",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "png",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 1,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ]
+    },
+    "errores": []
+  },
+  {
+    "nombre": "marca sin alt",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [],
+      "portada": [],
+      "marca": [
+        {
+          "id": "m1",
+          "titulo": "Logo",
+          "alt": {
+            "es": "a"
+          },
+          "imagen": {
+            "ruta": "/axar-gallery/marca/m1.png",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "png",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ]
+    },
+    "errores": [
+      "marca[0]: falta el texto alternativo en español e inglés"
+    ]
+  },
+  {
+    "nombre": "campos desconocidos",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "webp"
+            }
+          },
+          "nuevo": true
+        }
+      ],
+      "portada": [],
+      "marca": [],
+      "extra": 1
+    },
+    "errores": []
+  },
+  {
+    "nombre": "calidad con métricas",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "avif",
+              "ssim": 0.9927,
+              "psnr": 41.02
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "calidad idéntica",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "abc",
+          "titulo": "T",
+          "tipo": "arte",
+          "autor": "integrante-1",
+          "alt": {
+            "es": "Degradado de violeta a verde",
+            "en": "Purple to green gradient"
+          },
+          "destacada": false,
+          "orden": 0,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z",
+          "imagen": {
+            "ruta": "/axar-gallery/piezas/arte/t-abc.webp",
+            "fileId": "f",
+            "ancho": 10,
+            "alto": 10,
+            "bytes": 100,
+            "formato": "webp",
+            "calidad": {
+              "decision": "original-limpio",
+              "ssim": 1,
+              "psnr": null
+            }
+          }
+        }
+      ],
+      "portada": [],
+      "marca": []
+    },
+    "errores": []
+  },
+  {
+    "nombre": "muchos errores",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": 0,
+      "actualizado": null,
+      "equipo": [
+        {
+          "id": "integrante-1",
+          "nombre": "Integrante 1",
+          "orden": 0,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        },
+        {
+          "id": "integrante-2",
+          "nombre": "Integrante 2",
+          "orden": 1,
+          "imagen": null,
+          "alt": null,
+          "creado": "2026-12-15T08:00:00.000Z",
+          "actualizado": "2026-12-15T08:00:00.000Z"
+        }
+      ],
+      "piezas": [
+        {
+          "id": "X",
+          "orden": "a"
+        }
+      ],
+      "portada": [
+        {
+          "orden": 9
+        }
+      ],
+      "marca": [
+        {}
+      ]
+    },
+    "errores": [
+      "piezas[0]: id no válido",
+      "piezas[0]: orden debe ser un entero ≥ 0",
+      "piezas[0]: fechas no válidas",
+      "piezas[0]: falta el título",
+      "piezas[0]: tipo no válido",
+      "piezas[0]: el autor no está en el equipo",
+      "piezas[0]: destacada debe ser sí/no",
+      "piezas[0]: falta el texto alternativo en español e inglés",
+      "piezas[0]: falta la imagen",
+      "portada[0]: el panel debe ser 0, 1, 2 o 3",
+      "portada[0]: id no válido",
+      "portada[0]: fechas no válidas",
+      "portada[0]: título demasiado largo",
+      "portada[0]: falta el texto alternativo en español e inglés",
+      "portada[0]: falta la imagen",
+      "marca[0]: id no válido",
+      "marca[0]: orden debe ser un entero ≥ 0",
+      "marca[0]: fechas no válidas",
+      "marca[0]: título demasiado largo",
+      "marca[0]: falta el texto alternativo en español e inglés",
+      "marca[0]: falta la imagen"
+    ]
+  }
+]
