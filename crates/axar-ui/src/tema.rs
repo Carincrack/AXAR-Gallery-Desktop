@@ -183,6 +183,9 @@ mod pruebas {
     fn con_alfa_y_mezcla() {
         assert_eq!(con_alfa(marco::ACENTO, 0.0).a(), 0);
         assert_eq!(mezclar(marco::CHIP, marco::CHIP_ACTIVO, 0.0), marco::CHIP);
-        assert_eq!(mezclar(marco::CHIP, marco::CHIP_ACTIVO, 1.0), marco::CHIP_ACTIVO);
+        assert_eq!(
+            mezclar(marco::CHIP, marco::CHIP_ACTIVO, 1.0),
+            marco::CHIP_ACTIVO
+        );
     }
 }

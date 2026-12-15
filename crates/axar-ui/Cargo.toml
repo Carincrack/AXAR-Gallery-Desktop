@@ -14,7 +14,8 @@ render-glow = ["eframe/glow"]
 render-wgpu = ["eframe/wgpu"]
 
 [dependencies]
-eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts"] }
+zeroize = "1"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "clipboard"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 rfd = "0.18"
 

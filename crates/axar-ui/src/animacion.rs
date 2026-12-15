@@ -124,7 +124,13 @@ impl Animador {
     }
 
     /// Igual que [`Self::valor`], con `transition-delay`.
-    pub fn valor_con_retardo(&mut self, id: Id, objetivo: f32, (duracion, curva): (f32, Curva), retardo: f32) -> f32 {
+    pub fn valor_con_retardo(
+        &mut self,
+        id: Id,
+        objetivo: f32,
+        (duracion, curva): (f32, Curva),
+        retardo: f32,
+    ) -> f32 {
         let ahora = self.ahora;
         let reducir = self.reducir;
         let tr = self.estado.entry(id).or_insert(Transicion {
@@ -227,7 +233,14 @@ mod pruebas {
         assert_eq!(a.valor(id, 1.0, (0.7, Curva::AXAR)), 1.0);
         assert!(!a.en_marcha);
 
-        let t = Transicion { desde: 0.0, hasta: 1.0, inicio: 0.0, duracion: 0.5, retardo: 0.25, curva: Curva::LINEAL };
+        let t = Transicion {
+            desde: 0.0,
+            hasta: 1.0,
+            inicio: 0.0,
+            duracion: 0.5,
+            retardo: 0.25,
+            curva: Curva::LINEAL,
+        };
         assert_eq!(t.valor_en(0.2), 0.0);
         assert!((t.valor_en(0.5) - 0.5).abs() < 1e-3);
     }

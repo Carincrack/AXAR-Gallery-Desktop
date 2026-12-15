@@ -13,8 +13,12 @@ fn main() {
         std::process::exit(2);
     }
     let datos = std::fs::read(&args[1]).expect("no se pudo leer la entrada");
-    assert!(woff2_patched::decode::is_woff2(&datos), "la entrada no es WOFF2");
-    let ttf = woff2_patched::decode::convert_woff2_to_ttf(&mut datos.as_slice()).expect("WOFF2 no válido");
+    assert!(
+        woff2_patched::decode::is_woff2(&datos),
+        "la entrada no es WOFF2"
+    );
+    let ttf = woff2_patched::decode::convert_woff2_to_ttf(&mut datos.as_slice())
+        .expect("WOFF2 no válido");
     std::fs::write(&args[2], &ttf).expect("no se pudo escribir la salida");
     println!("{} → {} ({} bytes)", args[1], args[2], ttf.len());
 }

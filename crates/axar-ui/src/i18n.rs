@@ -279,7 +279,10 @@ mod pruebas {
         let mut v = Vec::new();
         let mut resto = s;
         while let Some(i) = resto.find('{') {
-            let fin = resto[i..].find('}').map(|j| i + j).unwrap_or(resto.len() - 1);
+            let fin = resto[i..]
+                .find('}')
+                .map(|j| i + j)
+                .unwrap_or(resto.len() - 1);
             v.push(resto[i..=fin].to_owned());
             resto = &resto[fin + 1..];
         }
@@ -294,14 +297,26 @@ mod pruebas {
             for idioma in [Idioma::Es, Idioma::En] {
                 assert!(!t.en(idioma).trim().is_empty(), "{t:?} vacío en {idioma:?}");
             }
-            assert_eq!(marcadores(t.en(Idioma::Es)), marcadores(t.en(Idioma::En)), "marcadores distintos en {t:?}");
+            assert_eq!(
+                marcadores(t.en(Idioma::Es)),
+                marcadores(t.en(Idioma::En)),
+                "marcadores distintos en {t:?}"
+            );
         }
     }
 
     #[test]
     fn textos_de_la_web_traducidos() {
         // los de la web no pueden quedarse en español en inglés (salvo nombres propios)
-        for t in [T::WebDestacadas, T::WebGaleria, T::WebEquipo, T::WebMarca, T::WebTodo, T::TipoArte, T::TipoModelos] {
+        for t in [
+            T::WebDestacadas,
+            T::WebGaleria,
+            T::WebEquipo,
+            T::WebMarca,
+            T::WebTodo,
+            T::TipoArte,
+            T::TipoModelos,
+        ] {
             assert_ne!(t.en(Idioma::Es), t.en(Idioma::En), "{t:?}");
         }
     }

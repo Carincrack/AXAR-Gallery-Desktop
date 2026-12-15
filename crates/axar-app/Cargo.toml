@@ -4,5 +4,49 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 license.workspace = true
+description = "AXAR Gallery Desktop: la aplicación (une interfaz, compresión, ImageKit y sincronización)."
+build = "build.rs"
+
+# Ejecutable: «AXAR Gallery Desktop» (axar-gallery-desktop.exe).
+[[bin]]
+name = "axar-gallery-desktop"
+path = "src/main.rs"
+
+# La lógica vive en la biblioteca para poder probar el servicio sin ventana.
+[lib]
+name = "axar_app"
+path = "src/lib.rs"
 
 [dependencies]
+axar-core = { path = "../axar-core" }
+axar-secrets = { path = "../axar-secrets" }
+rfd = "0.18"
+axar-imaging = { path = "../axar-imaging" }
+# `testkit` = ImageKit FALSO: es el MODO DEMO de la app (equivale a `npm run demo` del panel Node).
+axar-imagekit = { path = "../axar-imagekit", features = ["testkit"] }
+axar-sync = { path = "../axar-sync", features = ["testkit"] }
+# Los dos renderizadores (glow y wgpu/DX12): se arranca con glow y, si falla, wgpu.
+axar-ui = { path = "../axar-ui", features = ["render-glow", "render-wgpu"] }
+# Reducir las vistas previas y generar las imágenes de la demo cuando no hay muestras.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Solo modo real: leer las imágenes publicadas por la CDN pública (sin clave). Misma versión
+# que usa axar-imagekit (no añade nada nuevo al árbol).
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_System_Threading",
+    "Win32_System_SystemInformation",
+    "Win32_System_Time",
+    "Win32_UI_WindowsAndMessaging",
+    "Wdk_System_SystemServices",
+] }
+
+[build-dependencies]
+# Icono y versión del ejecutable (recurso de Windows compilado con rc.exe del SDK).
+embed-resource = "3"

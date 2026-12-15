@@ -17,7 +17,7 @@ use std::time::Instant;
 use eframe::egui::{self, pos2, vec2, Id, Pos2, Rect, Stroke, Ui};
 
 use crate::animacion::Animador;
-use crate::componentes::{self as c, Txt};
+use crate::componentes::{self as c, Chip, Estilo, Tam, Txt};
 use crate::geometria::{escala_lienzo, Ancho};
 use crate::i18n::{Idioma, T};
 use crate::modelo::*;
@@ -36,7 +36,13 @@ pub enum Seccion {
 }
 
 impl Seccion {
-    pub const TODAS: [Seccion; 5] = [Seccion::Portada, Seccion::Destacadas, Seccion::Galeria, Seccion::Equipo, Seccion::Marca];
+    pub const TODAS: [Seccion; 5] = [
+        Seccion::Portada,
+        Seccion::Destacadas,
+        Seccion::Galeria,
+        Seccion::Equipo,
+        Seccion::Marca,
+    ];
     pub fn texto(self) -> T {
         match self {
             Seccion::Portada => T::Portada,
@@ -71,7 +77,13 @@ pub struct OpcionesVista {
 
 impl Default for OpcionesVista {
     fn default() -> Self {
-        Self { ancho: Ancho::Pc, claro: false, idioma: Idioma::Es, filtro: Filtro::Todo, panel_activo: 0 }
+        Self {
+            ancho: Ancho::Pc,
+            claro: false,
+            idioma: Idioma::Es,
+            filtro: Filtro::Todo,
+            panel_activo: 0,
+        }
     }
 }
 
@@ -106,6 +118,8 @@ pub struct Borrador {
     pub datos: DatosBorrador,
     pub error: Option<String>,
     pub intentos_abiertos: bool,
+    /// Avance de la compresión (0–1) y qué se está probando.
+    pub progreso: Option<(f32, String)>,
 }
 
 impl Borrador {
@@ -129,8 +143,204 @@ pub struct Aviso {
 
 #[derive(Clone, Debug)]
 pub enum Dialogo {
-    Confirmar { objetivo: Objetivo, que: String },
+    Confirmar {
+        objetivo: Objetivo,
+        que: String,
+    },
     Registro,
+    /// «Compartir acceso»: elegir la contraseña del archivo de acceso.
+    CompartirAcceso,
+    /// Se pidió cerrar la ventana con borradores sin publicar.
+    Salir {
+        pendientes: usize,
+    },
+}
+
+/// Qué clase de elemento se edita (decide los campos de la ventana «Editar»).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClaseEdicion {
+    Pieza,
+    Portada,
+    Integrante,
+    Marca,
+}
+
+/// Ventana «Editar»: valores originales y los que se están escribiendo.
+#[derive(Clone, Debug)]
+pub struct EstadoEdicion {
+    pub objetivo: Objetivo,
+    pub clase: ClaseEdicion,
+    /// «Cañón», «Integrante 1», «la imagen del panel Arte»…
+    pub que: String,
+    pub titulo: String,
+    pub nombre: String,
+    pub autor: String,
+    pub destacada: bool,
+    pub alt_es: String,
+    pub alt_en: String,
+    /// Tiene imagen (los integrantes sin logo no tienen texto alternativo).
+    pub con_imagen: bool,
+    pub tipo: Option<Tipo>,
+    pub original: Box<EstadoEdicionValores>,
+}
+
+/// Copia de los valores al abrir la ventana (para enviar solo lo que cambió).
+#[derive(Clone, Debug, PartialEq)]
+pub struct EstadoEdicionValores {
+    pub titulo: String,
+    pub nombre: String,
+    pub autor: String,
+    pub destacada: bool,
+    pub alt_es: String,
+    pub alt_en: String,
+}
+
+impl EstadoEdicion {
+    fn valores(&self) -> EstadoEdicionValores {
+        EstadoEdicionValores {
+            titulo: self.titulo.clone(),
+            nombre: self.nombre.clone(),
+            autor: self.autor.clone(),
+            destacada: self.destacada,
+            alt_es: self.alt_es.clone(),
+            alt_en: self.alt_en.clone(),
+        }
+    }
+
+    /// Abre la edición de `objetivo` con los valores de la galería. `None` si ya no existe.
+    pub fn desde(g: &VistaGaleria, objetivo: &Objetivo) -> Option<Self> {
+        let vacio = |clase, que: String, objetivo: Objetivo| EstadoEdicion {
+            objetivo,
+            clase,
+            que,
+            titulo: String::new(),
+            nombre: String::new(),
+            autor: String::new(),
+            destacada: false,
+            alt_es: String::new(),
+            alt_en: String::new(),
+            con_imagen: true,
+            tipo: None,
+            original: Box::new(EstadoEdicionValores {
+                titulo: String::new(),
+                nombre: String::new(),
+                autor: String::new(),
+                destacada: false,
+                alt_es: String::new(),
+                alt_en: String::new(),
+            }),
+        };
+        let mut e = match objetivo {
+            Objetivo::Pieza(id) => {
+                let p = g.piezas.iter().find(|p| &p.id == id)?;
+                let mut e = vacio(
+                    ClaseEdicion::Pieza,
+                    format!("«{}»", p.titulo),
+                    objetivo.clone(),
+                );
+                e.titulo = p.titulo.clone();
+                e.autor = p.autor.clone();
+                e.destacada = p.destacada;
+                e.alt_es = p.alt.es.clone();
+                e.alt_en = p.alt.en.clone();
+                e.tipo = Some(p.tipo);
+                e
+            }
+            Objetivo::Portada(id) => {
+                let p = g.portada.iter().find(|p| &p.id == id)?;
+                let panel = Tipo::TODOS
+                    .get(p.orden)
+                    .map(|t| t.texto().en(Idioma::Es))
+                    .unwrap_or("?");
+                let mut e = vacio(
+                    ClaseEdicion::Portada,
+                    format!("la imagen del panel {panel}"),
+                    objetivo.clone(),
+                );
+                e.titulo = p.titulo.clone();
+                e.alt_es = p.alt.es.clone();
+                e.alt_en = p.alt.en.clone();
+                e
+            }
+            Objetivo::Marca(id) => {
+                let p = g.marca.iter().find(|p| &p.id == id)?;
+                let que = if p.titulo.is_empty() {
+                    "este logo".to_owned()
+                } else {
+                    format!("«{}»", p.titulo)
+                };
+                let mut e = vacio(ClaseEdicion::Marca, que, objetivo.clone());
+                e.titulo = p.titulo.clone();
+                e.alt_es = p.alt.es.clone();
+                e.alt_en = p.alt.en.clone();
+                e
+            }
+            Objetivo::Integrante(id) | Objetivo::LogoDe(id) => {
+                let p = g.equipo.iter().find(|p| &p.id == id)?;
+                let mut e = vacio(
+                    ClaseEdicion::Integrante,
+                    p.nombre.clone(),
+                    Objetivo::Integrante(id.clone()),
+                );
+                e.nombre = p.nombre.clone();
+                e.alt_es = p.alt.es.clone();
+                e.alt_en = p.alt.en.clone();
+                e.con_imagen = p.logo.is_some();
+                e
+            }
+            Objetivo::Suelto(_) => return None,
+        };
+        e.original = Box::new(e.valores());
+        Some(e)
+    }
+
+    /// Solo los campos que cambiaron (y que se pueden cambiar en esta sección).
+    pub fn cambios(&self) -> Edicion {
+        let o = &self.original;
+        let mut c = Edicion::default();
+        match self.clase {
+            ClaseEdicion::Pieza => {
+                if self.titulo != o.titulo {
+                    c.titulo = Some(self.titulo.clone());
+                }
+                if self.autor != o.autor {
+                    c.autor = Some(self.autor.clone());
+                }
+                if self.destacada != o.destacada {
+                    c.destacada = Some(self.destacada);
+                }
+            }
+            ClaseEdicion::Portada | ClaseEdicion::Marca => {
+                if self.titulo != o.titulo {
+                    c.titulo = Some(self.titulo.clone());
+                }
+            }
+            ClaseEdicion::Integrante => {
+                if self.nombre != o.nombre {
+                    c.nombre = Some(self.nombre.clone());
+                }
+            }
+        }
+        if self.con_imagen && (self.alt_es != o.alt_es || self.alt_en != o.alt_en) {
+            c.alt = Some(AltVista {
+                es: self.alt_es.clone(),
+                en: self.alt_en.clone(),
+            });
+        }
+        c
+    }
+
+    /// ¿Se puede guardar? (texto alternativo en los dos idiomas, título o nombre obligatorios).
+    pub fn valida(&self) -> bool {
+        let alt_ok =
+            !self.con_imagen || (!self.alt_es.trim().is_empty() && !self.alt_en.trim().is_empty());
+        let nombre_ok = match self.clase {
+            ClaseEdicion::Pieza => !self.titulo.trim().is_empty(),
+            ClaseEdicion::Integrante => !self.nombre.trim().is_empty(),
+            _ => true,
+        };
+        alt_ok && nombre_ok
+    }
 }
 
 /// Datos de rendimiento que el prototipo usa para medir (no afectan a la interfaz).
@@ -178,6 +388,19 @@ pub struct AxarApp {
     pub medicion: Medicion,
     /// Forzar el estado «encima» de una pieza (capturas automáticas): índice en el muro.
     pub pieza_resaltada: Option<usize>,
+    /// Ventana «Editar» abierta.
+    pub(crate) edicion: Option<EstadoEdicion>,
+    pub(crate) conexion: EstadoConexion,
+    pub(crate) trabajando: Option<String>,
+    pub(crate) acceso: Option<AccesoPendiente>,
+    /// Formulario «Configurar acceso». La clave se borra de memoria al enviarse.
+    pub(crate) acceso_endpoint: String,
+    pub(crate) acceso_clave: String,
+    pub(crate) acceso_estado: Option<EstadoAcceso>,
+    /// Contraseña del archivo de acceso (importar o compartir). Se borra al enviarla.
+    pub(crate) acceso_contrasena: String,
+    /// La persona confirmó cerrar con borradores sin publicar.
+    pub(crate) cierre_confirmado: bool,
 }
 
 impl AxarApp {
@@ -214,7 +437,88 @@ impl AxarApp {
             ir_a_error: None,
             medicion: Medicion::default(),
             pieza_resaltada: None,
+            edicion: None,
+            conexion: EstadoConexion::Conectando,
+            trabajando: None,
+            acceso: None,
+            acceso_endpoint: String::new(),
+            acceso_clave: String::new(),
+            acceso_estado: None,
+            acceso_contrasena: String::new(),
+            cierre_confirmado: false,
         }
+    }
+
+    /// Abre la ventana «Editar» de un elemento (capturas automáticas y controles).
+    pub fn abrir_edicion(&mut self, objetivo: &Objetivo) {
+        let e = self
+            .galeria
+            .as_ref()
+            .and_then(|g| EstadoEdicion::desde(g, objetivo));
+        match e {
+            Some(e) => self.edicion = Some(e),
+            None => self.avisar(
+                Gravedad::Error,
+                "Ese elemento ya no existe. Pulsa «Recargar».".into(),
+                Some(Orden::Recargar),
+            ),
+        }
+    }
+    /// Cambia los campos de la ventana «Editar» abierta (capturas automáticas).
+    pub fn rellenar_edicion(&mut self, f: impl FnOnce(&mut EstadoEdicion)) {
+        if let Some(e) = &mut self.edicion {
+            f(e);
+        }
+    }
+    /// Pulsa «Guardar» en la ventana «Editar» (capturas automáticas).
+    pub fn guardar_edicion(&mut self) {
+        if let Some(e) = self.edicion.take() {
+            let edicion = e.cambios();
+            if !edicion.esta_vacia() && e.valida() {
+                self.enviar(Orden::Editar {
+                    objetivo: e.objetivo.clone(),
+                    edicion,
+                });
+            }
+        }
+    }
+    /// Abre la carpeta de archivos sueltos (capturas automáticas).
+    pub fn mostrar_sueltos(&mut self, abiertos: bool) {
+        self.sueltos_abiertos = abiertos;
+    }
+    /// Borradores aún sin publicar.
+    pub fn pendientes(&self) -> usize {
+        self.borradores_pendientes()
+    }
+    /// Abre el registro (capturas automáticas).
+    pub fn abrir_registro(&mut self) {
+        self.dialogo = Some(Dialogo::Registro);
+    }
+    pub fn cerrar_dialogo(&mut self) {
+        self.dialogo = None;
+        self.edicion = None;
+    }
+    /// Estado de cada borrador (pruebas y capturas).
+    pub fn estados_borradores(&self) -> Vec<(u64, EstadoBorrador)> {
+        self.borradores
+            .iter()
+            .map(|b| (b.id, b.estado.clone()))
+            .collect()
+    }
+    /// Revisión de la galería que se está viendo.
+    pub fn revision(&self) -> Option<u64> {
+        self.galeria.as_ref().map(|g| g.revision)
+    }
+    /// La galería que se está viendo.
+    pub fn galeria(&self) -> Option<&VistaGaleria> {
+        self.galeria.as_deref()
+    }
+    /// Avisos visibles (texto y gravedad).
+    pub fn avisos_visibles(&self) -> Vec<(Gravedad, String)> {
+        self.avisos
+            .iter()
+            .map(|a| (a.gravedad, a.texto.clone()))
+            .collect()
     }
 
     // --- API para el prototipo y las capturas automáticas ---------------------------
@@ -234,13 +538,20 @@ impl AxarApp {
         let n = self.borradores_pendientes();
         if n > 0 {
             let es = self.opciones.idioma;
-            let t = if n == 1 { T::QuedanSinPublicarUna.en(es).to_owned() } else { T::QuedanSinPublicar.con(es, &[("n", &n.to_string())]) };
+            let t = if n == 1 {
+                T::QuedanSinPublicarUna.en(es).to_owned()
+            } else {
+                T::QuedanSinPublicar.con(es, &[("n", &n.to_string())])
+            };
             self.avisar(Gravedad::Info, t, None);
         }
     }
     /// Borradores que todavía no se han publicado (el chip «Borradores (n)» de la barra).
     pub(crate) fn borradores_pendientes(&self) -> usize {
-        self.borradores.iter().filter(|b| !matches!(b.estado, EstadoBorrador::Publicado)).count()
+        self.borradores
+            .iter()
+            .filter(|b| !matches!(b.estado, EstadoBorrador::Publicado))
+            .count()
     }
     /// Rellena los campos del primer borrador (capturas).
     pub fn rellenar_borrador(&mut self, datos: DatosBorrador) {
@@ -275,24 +586,42 @@ impl AxarApp {
 
     pub(crate) fn enviar(&mut self, o: Orden) {
         if self.con.ordenes.send(o).is_err() {
-            self.avisar(Gravedad::Error, "La parte de la app que hace el trabajo no responde. Cierra y vuelve a abrir.".into(), None);
+            self.avisar(
+                Gravedad::Error,
+                "La parte de la app que hace el trabajo no responde. Cierra y vuelve a abrir."
+                    .into(),
+                None,
+            );
         }
     }
 
     pub(crate) fn avisar(&mut self, gravedad: Gravedad, texto: String, reintentar: Option<Orden>) {
         let id = self.siguiente_aviso;
         self.siguiente_aviso += 1;
-        self.avisos.push(Aviso { id, gravedad, texto, reintentar, creado: self.anim.ahora });
+        self.avisos.push(Aviso {
+            id,
+            gravedad,
+            texto,
+            reintentar,
+            creado: self.anim.ahora,
+        });
         if self.avisos.len() > 5 {
             // nunca se quitan errores sin que la persona los cierre: se descarta el aviso no-error más viejo
-            if let Some(i) = self.avisos.iter().position(|a| a.gravedad != Gravedad::Error) {
+            if let Some(i) = self
+                .avisos
+                .iter()
+                .position(|a| a.gravedad != Gravedad::Error)
+            {
                 self.avisos.remove(i);
             }
         }
     }
 
     pub(crate) fn errores_registro(&self) -> usize {
-        self.registro.iter().filter(|e| e.gravedad == Gravedad::Error).count()
+        self.registro
+            .iter()
+            .filter(|e| e.gravedad == Gravedad::Error)
+            .count()
     }
 
     /// Abre el cajón para `destino` y el selector de archivos nativo (en otro hilo para no
@@ -304,7 +633,10 @@ impl AxarApp {
         std::thread::spawn(move || {
             let r = rfd::FileDialog::new()
                 .set_title("Elegir imágenes")
-                .add_filter("Imágenes", &["jpg", "jpeg", "png", "webp", "avif", "tif", "tiff", "gif"])
+                .add_filter(
+                    "Imágenes",
+                    &["jpg", "jpeg", "png", "webp", "avif", "tif", "tiff", "gif"],
+                )
                 .pick_files();
             if let Some(rutas) = r {
                 let _ = tx.send((destino, rutas));
@@ -316,11 +648,26 @@ impl AxarApp {
     pub(crate) fn texto_destino(&self, d: &Destino) -> String {
         let i = Idioma::Es;
         match d {
-            Destino::Portada { panel } => format!("{} · {} {}", T::Portada.en(i), T::PanelN.con(i, &[("n", &(panel + 1).to_string())]), Tipo::TODOS[*panel].texto().en(i)),
-            Destino::Piezas { tipo, destacada: true } => format!("{} · {}", T::Destacadas.en(i), tipo.texto().en(i)),
-            Destino::Piezas { tipo, destacada: false } => format!("{} · {}", T::Galeria.en(i), tipo.texto().en(i)),
+            Destino::Portada { panel } => format!(
+                "{} · {} {}",
+                T::Portada.en(i),
+                T::PanelN.con(i, &[("n", &(panel + 1).to_string())]),
+                Tipo::TODOS[*panel].texto().en(i)
+            ),
+            Destino::Piezas {
+                tipo,
+                destacada: true,
+            } => format!("{} · {}", T::Destacadas.en(i), tipo.texto().en(i)),
+            Destino::Piezas {
+                tipo,
+                destacada: false,
+            } => format!("{} · {}", T::Galeria.en(i), tipo.texto().en(i)),
             Destino::Logo { integrante } => {
-                let n = self.galeria.as_ref().map(|g| g.nombre_autor(integrante)).unwrap_or_default();
+                let n = self
+                    .galeria
+                    .as_ref()
+                    .map(|g| g.nombre_autor(integrante))
+                    .unwrap_or_default();
                 format!("{} · {}", T::Equipo.en(i), n)
             }
             Destino::Marca => T::Marca.en(i).to_owned(),
@@ -342,14 +689,26 @@ impl AxarApp {
                     let gris = self.ids_portada.contains(&id) || id.starts_with("borrador:");
                     self.texturas.insertar(ctx, &id, pixeles, gris);
                 }
-                Evento::BorradorNuevo { borrador, nombre_archivo, destino } => {
+                Evento::BorradorNuevo {
+                    borrador,
+                    nombre_archivo,
+                    destino,
+                } => {
                     let (tipo, destacada) = match &destino {
                         Destino::Piezas { tipo, destacada } => (Some(*tipo), *destacada),
                         Destino::Portada { panel } => (Some(Tipo::TODOS[*panel]), false),
                         _ => (None, false),
                     };
-                    let autor = self.galeria.as_ref().and_then(|g| g.equipo.first().map(|a| a.id.clone())).unwrap_or_default();
-                    let titulo = if matches!(destino, Destino::Marca) { "Logo".to_owned() } else { String::new() };
+                    let autor = self
+                        .galeria
+                        .as_ref()
+                        .and_then(|g| g.equipo.first().map(|a| a.id.clone()))
+                        .unwrap_or_default();
+                    let titulo = if matches!(destino, Destino::Marca) {
+                        "Logo".to_owned()
+                    } else {
+                        String::new()
+                    };
                     self.borradores.push(Borrador {
                         id: borrador,
                         nombre_archivo,
@@ -357,17 +716,53 @@ impl AxarApp {
                         estado: EstadoBorrador::Preparando,
                         informe: None,
                         vista: None,
-                        datos: DatosBorrador { titulo, autor, tipo, destacada, ..Default::default() },
+                        datos: DatosBorrador {
+                            titulo,
+                            autor,
+                            tipo,
+                            destacada,
+                            ..Default::default()
+                        },
                         error: None,
                         intentos_abiertos: false,
+                        progreso: None,
                     });
                     self.cajon_abierto = true;
                 }
-                Evento::BorradorListo { borrador, informe, vista } => {
+                Evento::Progreso {
+                    borrador,
+                    fraccion,
+                    texto,
+                } => {
+                    if let Some(b) = self.borradores.iter_mut().find(|b| b.id == borrador) {
+                        b.progreso = Some((fraccion, texto));
+                    }
+                }
+                Evento::BorradorListo {
+                    borrador,
+                    informe,
+                    vista,
+                } => {
                     if let Some(b) = self.borradores.iter_mut().find(|b| b.id == borrador) {
                         b.estado = EstadoBorrador::Listo;
                         b.informe = Some(informe);
                         b.vista = Some(vista);
+                        b.progreso = None;
+                    }
+                }
+                Evento::BorradorCancelado { borrador } => {
+                    let nombre = self
+                        .borradores
+                        .iter()
+                        .find(|b| b.id == borrador)
+                        .map(|b| b.nombre_archivo.clone());
+                    self.borradores.retain(|b| b.id != borrador);
+                    if let Some(n) = nombre {
+                        self.avisar(
+                            Gravedad::Info,
+                            format!("Compresión de «{n}» cancelada."),
+                            None,
+                        );
                     }
                 }
                 Evento::BorradorFallido { borrador, mensaje } => {
@@ -390,9 +785,32 @@ impl AxarApp {
                     self.ir_a_error = Some(borrador);
                     self.cajon_abierto = true;
                 }
-                Evento::Aviso { gravedad, texto, reintentar } => self.avisar(gravedad, texto, reintentar),
-                Evento::Registro(e) => self.registro.push(e),
+                Evento::Aviso {
+                    gravedad,
+                    texto,
+                    reintentar,
+                } => self.avisar(gravedad, texto, reintentar),
+                Evento::Registro(e) => {
+                    self.registro.push(e);
+                    if self.registro.len() > 1000 {
+                        self.registro.drain(..self.registro.len() - 1000);
+                    }
+                }
                 Evento::Actualizacion(a) => self.actualizacion = a,
+                Evento::Conexion(c) => self.conexion = c,
+                Evento::Trabajando(t) => self.trabajando = t,
+                Evento::Diagnostico(texto) => {
+                    ctx.copy_text(texto);
+                    self.avisar(Gravedad::Bien, "Diagnóstico copiado al portapapeles. No lleva claves ni rutas completas de tu equipo.".into(), None);
+                }
+                Evento::Acceso(a) => self.acceso = a,
+                Evento::EstadoAcceso(e) => {
+                    if e.is_some() {
+                        // la clave ya salió hacia quien la guarda: fuera de la memoria de la pantalla
+                        zeroize::Zeroize::zeroize(&mut self.acceso_clave);
+                    }
+                    self.acceso_estado = e;
+                }
             }
         }
         while let Ok((destino, rutas)) = self.selector_rx.try_recv() {
@@ -410,16 +828,31 @@ impl AxarApp {
     /// puntero al soltar; si no cae en ninguna zona, va al destino del cajón (ver
     /// «Fidelidad» en PROTOTIPO-UI.md).
     fn archivos_soltados(&mut self, ctx: &egui::Context) {
-        let (encima, soltados, puntero) = ctx.input(|i| (!i.raw.hovered_files.is_empty(), i.raw.dropped_files.clone(), i.pointer.latest_pos()));
+        let (encima, soltados, puntero) = ctx.input(|i| {
+            (
+                !i.raw.hovered_files.is_empty(),
+                i.raw.dropped_files.clone(),
+                i.pointer.latest_pos(),
+            )
+        });
         self.arrastrando = encima;
         if soltados.is_empty() {
             return;
         }
         let rutas: Vec<PathBuf> = soltados.iter().map(|f| f.path().to_path_buf()).collect();
         let destino = puntero
-            .and_then(|p| self.zonas.iter().rev().find(|(r, _)| r.contains(p)).map(|(_, d)| d.clone()))
+            .and_then(|p| {
+                self.zonas
+                    .iter()
+                    .rev()
+                    .find(|(r, _)| r.contains(p))
+                    .map(|(_, d)| d.clone())
+            })
             .or_else(|| self.cajon_destino.clone())
-            .unwrap_or(Destino::Piezas { tipo: Tipo::Arte, destacada: false });
+            .unwrap_or(Destino::Piezas {
+                tipo: Tipo::Arte,
+                destacada: false,
+            });
         self.abrir_cajon(destino.clone());
         self.enviar(Orden::PrepararArchivos { destino, rutas });
     }
@@ -431,7 +864,9 @@ impl AxarApp {
 
 /// Imágenes que se ven en la portada (necesitan versión gris), con la regla de la web.
 pub(crate) fn ids_portada(g: &VistaGaleria) -> Vec<String> {
-    (0..4).filter_map(|i| fuente_panel(g, i).map(|(img, _)| img.id.clone())).collect()
+    (0..4)
+        .filter_map(|i| fuente_panel(g, i).map(|(img, _)| img.id.clone()))
+        .collect()
 }
 
 /// Origen de cada panel de la portada, con la regla de la galería al compilar:
@@ -446,11 +881,18 @@ pub(crate) fn fuente_panel(g: &VistaGaleria, i: usize) -> Option<(&ImagenVista, 
     let mut subidas: Vec<&PortadaVista> = g.portada.iter().collect();
     subidas.sort_by_key(|p| p.orden);
     if let Some(s) = subidas.get(i) {
-        let o = if s.orden == i { OrigenPanel::Subida } else { OrigenPanel::OtraSubida(s.orden) };
+        let o = if s.orden == i {
+            OrigenPanel::Subida
+        } else {
+            OrigenPanel::OtraSubida(s.orden)
+        };
         return Some((&s.imagen, o));
     }
     let tipo = Tipo::TODOS[i];
-    g.piezas.iter().find(|p| p.tipo == tipo).map(|p| (&p.imagen, OrigenPanel::Pieza(p.titulo.clone())))
+    g.piezas
+        .iter()
+        .find(|p| p.tipo == tipo)
+        .map(|p| (&p.imagen, OrigenPanel::Pieza(p.titulo.clone())))
 }
 
 fn instalar_estilo(ctx: &egui::Context) {
@@ -464,7 +906,11 @@ fn instalar_estilo(ctx: &egui::Context) {
         s.visuals.text_cursor.stroke = Stroke::new(2.0, marco::ACENTO);
         s.visuals.override_text_color = Some(marco::TEXTO);
         s.visuals.hyperlink_color = marco::ACENTO;
-        s.spacing.scroll = egui::style::ScrollStyle { bar_width: 8.0, floating: true, ..egui::style::ScrollStyle::solid() };
+        s.spacing.scroll = egui::style::ScrollStyle {
+            bar_width: 8.0,
+            floating: true,
+            ..egui::style::ScrollStyle::solid()
+        };
         s.visuals.widgets.inactive.bg_fill = marco::CHIP_ACTIVO;
         s.visuals.widgets.hovered.bg_fill = marco::ACENTO;
         s.visuals.widgets.active.bg_fill = marco::ACENTO;
@@ -480,19 +926,48 @@ impl eframe::App for AxarApp {
         self.procesar_eventos(&ctx);
         self.zonas.clear();
 
+        // cerrar la ventana con borradores sin publicar: se pregunta antes
+        if ctx.input(|i| i.viewport().close_requested()) && !self.cierre_confirmado {
+            let n = self.borradores_pendientes();
+            if n > 0 {
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.dialogo = Some(Dialogo::Salir { pendientes: n });
+            }
+        }
+
         let pantalla = ui.max_rect();
         ui.painter().rect_filled(pantalla, 0.0, marco::MARCO);
         let margen = medidas::margen(pantalla.width());
+
+        // sin acceso a la galería real: solo la pantalla «Configurar acceso»
+        if let Some(acceso) = self.acceso.clone() {
+            self.pantalla_acceso(ui, pantalla, margen, &acceso);
+            self.pintar_avisos(&ctx, pantalla, margen);
+            self.pintar_dialogo(&ctx);
+            self.medicion.fotogramas += 1;
+            return;
+        }
 
         // 2. barra superior
         let alto_barra = self.barra(ui, pantalla, margen);
 
         // 3. cuerpo (se estrecha al abrir el cajón, con transición de 0,25 s)
         let estrecho = pantalla.width() < 900.0;
-        let abierto = self.anim.valor(Id::unique("cajon"), if self.cajon_abierto { 1.0 } else { 0.0 }, tiempos::CAJON);
-        let ancho_cajon = if estrecho { pantalla.width() } else { medidas::ANCHO_CAJON.min(pantalla.width()) };
+        let abierto = self.anim.valor(
+            Id::unique("cajon"),
+            if self.cajon_abierto { 1.0 } else { 0.0 },
+            tiempos::CAJON,
+        );
+        let ancho_cajon = if estrecho {
+            pantalla.width()
+        } else {
+            medidas::ANCHO_CAJON.min(pantalla.width())
+        };
         let hueco_cajon = if estrecho { 0.0 } else { ancho_cajon * abierto };
-        let cuerpo = Rect::from_min_max(pos2(pantalla.left(), pantalla.top() + alto_barra), pantalla.right_bottom());
+        let cuerpo = Rect::from_min_max(
+            pos2(pantalla.left(), pantalla.top() + alto_barra),
+            pantalla.right_bottom(),
+        );
         self.cuerpo(ui, cuerpo, margen, hueco_cajon);
 
         // 4. cajón
@@ -506,12 +981,21 @@ impl eframe::App for AxarApp {
         self.aviso_actualizacion(&ctx, pantalla, alto_barra, margen);
         self.pintar_avisos(&ctx, pantalla, margen);
         self.pintar_dialogo(&ctx);
+        self.pintar_edicion(&ctx);
 
         // 6. arrastrar y soltar
         self.archivos_soltados(&ctx);
         if self.arrastrando {
-            let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, Id::unique("arrastre")));
-            p.rect_stroke(pantalla.shrink(2.0), 0.0, Stroke::new(2.0, marco::ACENTO), egui::StrokeKind::Inside);
+            let p = ctx.layer_painter(egui::LayerId::new(
+                egui::Order::Tooltip,
+                Id::unique("arrastre"),
+            ));
+            p.rect_stroke(
+                pantalla.shrink(2.0),
+                0.0,
+                Stroke::new(2.0, marco::ACENTO),
+                egui::StrokeKind::Inside,
+            );
         }
 
         // 7. repintado
@@ -521,11 +1005,18 @@ impl eframe::App for AxarApp {
         // avisos informativos: se cierran solos a los 8 s (los errores nunca)
         let ahora = self.anim.ahora;
         let antes = self.avisos.len();
-        self.avisos.retain(|a| a.gravedad == Gravedad::Error || ahora - a.creado < 8.0);
+        self.avisos
+            .retain(|a| a.gravedad == Gravedad::Error || ahora - a.creado < 8.0);
         if self.avisos.len() != antes {
             ctx.request_repaint();
         }
-        if let Some(prox) = self.avisos.iter().filter(|a| a.gravedad != Gravedad::Error).map(|a| a.creado + 8.0 - ahora).reduce(f64::min) {
+        if let Some(prox) = self
+            .avisos
+            .iter()
+            .filter(|a| a.gravedad != Gravedad::Error)
+            .map(|a| a.creado + 8.0 - ahora)
+            .reduce(f64::min)
+        {
             ctx.request_repaint_after(std::time::Duration::from_secs_f64(prox.max(0.05)));
         }
 
@@ -535,7 +1026,8 @@ impl eframe::App for AxarApp {
         let ahora_i = Instant::now();
         if self.anim.en_marcha {
             if let Some(u) = m.ultimo {
-                m.intervalos_animando.push((ahora_i - u).as_secs_f32() * 1000.0);
+                m.intervalos_animando
+                    .push((ahora_i - u).as_secs_f32() * 1000.0);
             }
             m.cpu_animando.push(t_cpu.elapsed().as_secs_f32() * 1000.0);
         }
@@ -610,20 +1102,43 @@ impl AxarApp {
             resp.widget_info(move || egui::WidgetInfo::selected(egui::Role::Button, true, ab, T::ArchivosSueltos.en(Idioma::Es)));
             if resp.clicked() {
                 self.sueltos_abiertos = !self.sueltos_abiertos;
+                if self.sueltos_abiertos {
+                    self.enviar(Orden::BuscarSueltos);
+                }
             }
             y = rs.bottom() + 10.0;
             if self.sueltos_abiertos {
                 let r = c::texto(ui, pos2(x0, y), T::ArchivosSueltosAyuda.en(Idioma::Es), Txt::new(tipografia::NORMAL, 0.9 * medidas::REM, marco::SUAVE), ancho_util.min(70.0 * 8.0));
                 y = r.bottom() + 10.0;
-                let lista: Vec<String> = self.galeria.as_ref().map(|g| g.sueltos.clone()).unwrap_or_default();
+                let lista: Vec<SueltoVista> = self.galeria.as_ref().map(|g| g.sueltos.clone()).unwrap_or_default();
                 if lista.is_empty() {
                     let r = c::texto(ui, pos2(x0, y), T::SinSueltos.en(Idioma::Es), Txt::new(tipografia::NORMAL, 0.9 * medidas::REM, marco::TEXTO), ancho_util);
-                    y = r.bottom();
+                    y = r.bottom() + 8.0;
                 }
+                let mut borrar = None;
                 for s in lista {
-                    let r = c::texto(ui, pos2(x0, y), &s, Txt::new(tipografia::NORMAL, 0.9 * medidas::REM, marco::TEXTO), ancho_util);
-                    y = r.bottom() + 6.0;
+                    let ch = Chip::new(T::Borrar.en(Idioma::Es), Estilo::ChipPeligro, Tam::Pequeno).habilitado(!s.reciente).etiqueta(format!("Borrar el archivo suelto {}", s.ruta));
+                    let tc = ch.tamano(ui);
+                    let nota = if s.reciente { " · reciente: puede ser una publicación en curso; se podrá borrar en unos minutos" } else { "" };
+                    let linea = format!("{} · {}{nota}", s.ruta, crate::i18n::tamano(Idioma::Es, s.bytes));
+                    let g = c::componer(ui, &linea, Txt::new(tipografia::NORMAL, 0.9 * medidas::REM, marco::TEXTO), ancho_util - tc.x - 12.0);
+                    let alto = g.size().y.max(tc.y);
+                    ui.painter().galley(pos2(x0, y + (alto - g.size().y) * 0.5), g, marco::TEXTO);
+                    let rb = Rect::from_min_size(pos2(x0 + ancho_util - tc.x, y + (alto - tc.y) * 0.5), tc);
+                    if ch.pintar(ui, &mut self.anim, Id::unique(("suelto", &s.file_id)), rb, marco::TEXTO).clicked() {
+                        borrar = Some(s.clone());
+                    }
+                    y += alto + 6.0;
+                    ui.painter().hline(x0..=x0 + ancho_util, y - 3.0, Stroke::new(1.0, marco::LINEA));
                 }
+                if let Some(s) = borrar {
+                    self.dialogo = Some(Dialogo::Confirmar { objetivo: Objetivo::Suelto(s.file_id.clone()), que: format!("el archivo suelto «{}»", s.ruta) });
+                }
+                let resp = c::enlace(ui, Id::unique("buscar-sueltos"), pos2(x0, y + 4.0), "Volver a buscar", true);
+                if resp.clicked() {
+                    self.enviar(Orden::BuscarSueltos);
+                }
+                y = resp.rect.bottom() + 4.0;
             }
             y += 120.0;
             let usado = y - ui.max_rect().top();
@@ -636,9 +1151,17 @@ impl AxarApp {
 
 /// Pinta un rótulo pequeño de grupo y devuelve su ancho (barra: «Ver como», «Tema»…).
 pub(crate) fn rotulo_grupo(ui: &Ui, pos: Pos2, s: &str) -> f32 {
-    let g = c::componer(ui, s, Txt::new(tipografia::NORMAL, 0.8 * medidas::REM, marco::SUAVE), f32::INFINITY);
+    let g = c::componer(
+        ui,
+        s,
+        Txt::new(tipografia::NORMAL, 0.8 * medidas::REM, marco::SUAVE),
+        f32::INFINITY,
+    );
     let w = g.size().x;
-    ui.painter().galley(pos2(pos.x, pos.y + 15.0 - g.size().y * 0.5), g, marco::SUAVE);
+    ui.painter().galley(
+        pos2(pos.x, pos.y + 15.0 - g.size().y * 0.5),
+        g,
+        marco::SUAVE,
+    );
     w
 }
-

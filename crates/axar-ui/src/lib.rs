@@ -12,6 +12,12 @@
 //! - [`app`]: `AxarApp`, el `eframe::App` que lo une todo.
 //!
 //! Ver docs/PROTOTIPO-UI.md.
+#![allow(
+    clippy::too_many_arguments,
+    clippy::type_complexity,
+    clippy::large_enum_variant,
+    clippy::field_reassign_with_default
+)] // estilo heredado del prototipo (fase 4)
 
 pub mod animacion;
 pub mod app;
@@ -19,6 +25,7 @@ mod avisos;
 mod barra;
 mod cajon;
 pub mod componentes;
+mod edicion;
 pub mod geometria;
 pub mod i18n;
 pub mod modelo;
@@ -28,6 +35,6 @@ pub mod texturas;
 pub mod tipografia;
 mod vista_previa;
 
-pub use app::{AxarApp, Seccion};
+pub use app::{AxarApp, ClaseEdicion, EstadoBorrador, EstadoEdicion, OpcionesVista, Seccion};
 pub use eframe;
 pub use modelo::{conectar, Conexion, ConexionApp, Evento, Orden};

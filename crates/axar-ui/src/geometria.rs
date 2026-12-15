@@ -53,18 +53,31 @@ pub fn margen_lienzo(ancho: Ancho) -> f32 {
 /// hacia la derecha. Orden: arriba-izq, arriba-der, abajo-der, abajo-izq (sentido horario).
 pub fn paralelogramo(r: Rect, corte: f32) -> [Pos2; 4] {
     let c = corte.min(r.width() * 0.5).max(0.0);
-    [pos2(r.left() + c, r.top()), pos2(r.right(), r.top()), pos2(r.right() - c, r.bottom()), pos2(r.left(), r.bottom())]
+    [
+        pos2(r.left() + c, r.top()),
+        pos2(r.right(), r.top()),
+        pos2(r.right() - c, r.bottom()),
+        pos2(r.left(), r.bottom()),
+    ]
 }
 
 /// Variante vertical del teléfono: `polygon(0 s, 100% 0, 100% calc(100% - s), 0 100%)`.
 pub fn paralelogramo_vertical(r: Rect, corte: f32) -> [Pos2; 4] {
     let c = corte.min(r.height() * 0.5).max(0.0);
-    [pos2(r.left(), r.top() + c), pos2(r.right(), r.top()), pos2(r.right(), r.bottom() - c), pos2(r.left(), r.bottom())]
+    [
+        pos2(r.left(), r.top() + c),
+        pos2(r.right(), r.top()),
+        pos2(r.right(), r.bottom() - c),
+        pos2(r.left(), r.bottom()),
+    ]
 }
 
 /// Polígono por porcentajes (como `polygon(18% 0, 100% 0, 82% 100%, 0 100%)`).
 pub fn poligono_pct(r: Rect, puntos: &[(f32, f32)]) -> Vec<Pos2> {
-    puntos.iter().map(|&(x, y)| pos2(r.left() + r.width() * x, r.top() + r.height() * y)).collect()
+    puntos
+        .iter()
+        .map(|&(x, y)| pos2(r.left() + r.width() * x, r.top() + r.height() * y))
+        .collect()
 }
 
 /// ¿Está `p` dentro del polígono convexo (en sentido horario o antihorario)?
@@ -237,14 +250,20 @@ pub fn malla_convexa(
     let dentro = inflar_convexo(poli, -suavizado * 0.5);
     let fuera = inflar_convexo(poli, suavizado * 0.5);
     let uv_blanco = eframe::egui::epaint::WHITE_UV;
-    let uv = |p: Pos2| if textura.is_some() { uv_de(p) } else { uv_blanco };
+    let uv = |p: Pos2| {
+        if textura.is_some() {
+            uv_de(p)
+        } else {
+            uv_blanco
+        }
+    };
+    // vértices a mano: `colored_vertex` exige una malla SIN textura (debug_assert de epaint)
+    use eframe::egui::epaint::Vertex;
     for p in &dentro {
-        m.colored_vertex(*p, color(*p));
-        m.vertices.last_mut().unwrap().uv = uv(*p);
+        m.vertices.push(Vertex { pos: *p, uv: uv(*p), color: color(*p) });
     }
     for p in &fuera {
-        m.colored_vertex(*p, Color32::TRANSPARENT);
-        m.vertices.last_mut().unwrap().uv = uv(*p);
+        m.vertices.push(Vertex { pos: *p, uv: uv(*p), color: Color32::TRANSPARENT });
     }
     for i in 1..n - 1 {
         m.add_triangle(0, i, i + 1);
@@ -263,7 +282,13 @@ pub fn malla_convexa(
 pub fn recortar_franja(poli: &[Pos2], vertical: bool, a: f32, b: f32) -> Vec<Pos2> {
     let coord = |p: Pos2| if vertical { p.y } else { p.x };
     let cortar = |entrada: Vec<Pos2>, limite: f32, mayor: bool| -> Vec<Pos2> {
-        let dentro = |p: Pos2| if mayor { coord(p) >= limite } else { coord(p) <= limite };
+        let dentro = |p: Pos2| {
+            if mayor {
+                coord(p) >= limite
+            } else {
+                coord(p) <= limite
+            }
+        };
         let mut out = Vec::new();
         let n = entrada.len();
         for i in 0..n {
@@ -335,13 +360,20 @@ pub struct Colocado {
 pub fn filas_justificadas(items: &[ItemFila], ancho: f32, gap_x: f32) -> Vec<Colocado> {
     // el ::after es un item más de base 0 al final
     let mut todos: Vec<ItemFila> = items.to_vec();
-    todos.push(ItemFila { base: 0.0, crecer: 100_000.0 });
+    todos.push(ItemFila {
+        base: 0.0,
+        crecer: 100_000.0,
+    });
     let mut lineas: Vec<Vec<usize>> = Vec::new();
     let mut actual: Vec<usize> = Vec::new();
     let mut usado = 0.0;
     for (i, it) in todos.iter().enumerate() {
         // con min-width: 0 el tamaño hipotético es la base
-        let extra = if actual.is_empty() { it.base } else { gap_x + it.base };
+        let extra = if actual.is_empty() {
+            it.base
+        } else {
+            gap_x + it.base
+        };
         if !actual.is_empty() && usado + extra > ancho + 0.01 {
             lineas.push(std::mem::take(&mut actual));
             usado = 0.0;
@@ -355,7 +387,14 @@ pub fn filas_justificadas(items: &[ItemFila], ancho: f32, gap_x: f32) -> Vec<Col
     if !actual.is_empty() {
         lineas.push(actual);
     }
-    let mut out = vec![Colocado { fila: 0, x: 0.0, ancho: 0.0 }; items.len()];
+    let mut out = vec![
+        Colocado {
+            fila: 0,
+            x: 0.0,
+            ancho: 0.0
+        };
+        items.len()
+    ];
     for (f, linea) in lineas.iter().enumerate() {
         let bases: f32 = linea.iter().map(|&i| todos[i].base).sum();
         let gaps = gap_x * (linea.len() as f32 - 1.0);
@@ -376,7 +415,11 @@ pub fn filas_justificadas(items: &[ItemFila], ancho: f32, gap_x: f32) -> Vec<Col
         let mut x = 0.0;
         for (k, &i) in linea.iter().enumerate() {
             if i < items.len() {
-                out[i] = Colocado { fila: f, x, ancho: anchos[k] };
+                out[i] = Colocado {
+                    fila: f,
+                    x,
+                    ancho: anchos[k],
+                };
             }
             x += anchos[k] + gap_x;
         }
@@ -387,6 +430,21 @@ pub fn filas_justificadas(items: &[ItemFila], ancho: f32, gap_x: f32) -> Vec<Col
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    /// En debug, epaint comprueba que no se añadan vértices de color a una malla con
+    /// textura (pánico visto al abrir la Portada). Con y sin textura debe funcionar.
+    #[test]
+    fn malla_convexa_con_textura_no_dispara_el_assert_de_epaint() {
+        let poli = [Pos2::new(0.0, 0.0), Pos2::new(10.0, 0.0), Pos2::new(8.0, 10.0), Pos2::new(-2.0, 10.0)];
+        let t = TextureId::User(7);
+        let m = malla_convexa(&poli, Some(t), |p| Pos2::new(p.x / 10.0, p.y / 10.0), |_| Color32::WHITE, 1.0);
+        assert_eq!(m.texture_id, t);
+        assert_eq!(m.vertices.len(), 8);
+        assert_eq!(m.indices.len(), (2 + 8) * 3);
+        assert!(m.is_valid());
+        let m = malla_convexa(&poli, None, |p| p, |_| Color32::RED, 1.0);
+        assert!(m.is_valid() && m.texture_id == TextureId::default());
+    }
 
     #[test]
     fn escala_del_lienzo_reduce_y_no_amplia() {
@@ -403,13 +461,24 @@ mod pruebas {
     fn paralelogramo_exacto_de_la_marca() {
         let r = Rect::from_min_size(pos2(10.0, 20.0), vec2(100.0, 40.0));
         let p = paralelogramo(r, 13.0);
-        assert_eq!(p, [pos2(23.0, 20.0), pos2(110.0, 20.0), pos2(97.0, 60.0), pos2(10.0, 60.0)]);
+        assert_eq!(
+            p,
+            [
+                pos2(23.0, 20.0),
+                pos2(110.0, 20.0),
+                pos2(97.0, 60.0),
+                pos2(10.0, 60.0)
+            ]
+        );
         // lados inclinados paralelos
         let a = p[3] - p[0];
         let b = p[2] - p[1];
         assert!((a.x - b.x).abs() < 1e-5 && (a.y - b.y).abs() < 1e-5);
         assert!(dentro_convexo(&p, pos2(60.0, 40.0)));
-        assert!(!dentro_convexo(&p, pos2(12.0, 21.0)), "la esquina recortada queda fuera");
+        assert!(
+            !dentro_convexo(&p, pos2(12.0, 21.0)),
+            "la esquina recortada queda fuera"
+        );
         assert!(!dentro_convexo(&p, pos2(108.0, 59.0)));
         let v = paralelogramo_vertical(r, 5.0);
         assert_eq!(v[0], pos2(10.0, 25.0));
@@ -433,7 +502,9 @@ mod pruebas {
         assert_eq!(f.len(), 4);
         assert!(f.iter().all(|q| q.y >= 45.0 - 1e-4));
         // en y = 45 el borde izquierdo está en x = 20 - 20·0,45 = 11
-        assert!(f.iter().any(|q| (q.y - 45.0).abs() < 1e-4 && (q.x - 11.0).abs() < 1e-3));
+        assert!(f
+            .iter()
+            .any(|q| (q.y - 45.0).abs() < 1e-4 && (q.x - 11.0).abs() < 1e-3));
         assert!(recortar_franja(&p, false, 200.0, 300.0).is_empty());
     }
 
@@ -454,7 +525,10 @@ mod pruebas {
         let solape = 10.0 - 121.3;
         let r = reparto_paneles(1348.0, &[3.4, 1.0, 1.0, 1.0], solape);
         let fin = r.last().map(|(x, w)| x + w).unwrap();
-        assert!((fin - 1348.0).abs() < 1e-3, "el último panel termina en el borde: {fin}");
+        assert!(
+            (fin - 1348.0).abs() < 1e-3,
+            "el último panel termina en el borde: {fin}"
+        );
         assert!((r[0].1 / r[1].1 - 3.4).abs() < 1e-4);
         // cada panel empieza (s - 10) antes de que termine el anterior
         assert!((r[1].0 - (r[0].0 + r[0].1 + solape)).abs() < 1e-3);
@@ -466,7 +540,13 @@ mod pruebas {
         let gap = 14.0;
         let ancho = 1347.84;
         let r = [1.6, 1.5, 0.75, 1.2];
-        let items: Vec<ItemFila> = r.iter().map(|&r| ItemFila { base: r * alto, crecer: r * 100.0 }).collect();
+        let items: Vec<ItemFila> = r
+            .iter()
+            .map(|&r| ItemFila {
+                base: r * alto,
+                crecer: r * 100.0,
+            })
+            .collect();
         let c = filas_justificadas(&items, ancho, gap);
         // 1.6*345.6 + 1.5*345.6 = 1071 + gap < 1347; + 0.75*345.6 = 1345 + 2 gaps > 1347 → salta
         assert_eq!(c[0].fila, 0);
@@ -487,7 +567,16 @@ mod pruebas {
 
     #[test]
     fn telefono_una_pieza_por_fila() {
-        let items = [ItemFila { base: 1.6 * 220.0, crecer: 160.0 }, ItemFila { base: 1.5 * 220.0, crecer: 150.0 }];
+        let items = [
+            ItemFila {
+                base: 1.6 * 220.0,
+                crecer: 160.0,
+            },
+            ItemFila {
+                base: 1.5 * 220.0,
+                crecer: 150.0,
+            },
+        ];
         let c = filas_justificadas(&items, 358.0, 14.0);
         assert_eq!(c[0].fila, 0);
         assert_eq!(c[1].fila, 1);

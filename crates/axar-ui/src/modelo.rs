@@ -64,6 +64,13 @@ impl ImagenVista {
     }
 }
 
+/// Texto alternativo en los dos idiomas (vacío = no tiene).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AltVista {
+    pub es: String,
+    pub en: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct PiezaVista {
     pub id: String,
@@ -72,6 +79,7 @@ pub struct PiezaVista {
     pub autor: String,
     pub destacada: bool,
     pub imagen: ImagenVista,
+    pub alt: AltVista,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -79,6 +87,8 @@ pub struct IntegranteVista {
     pub id: String,
     pub nombre: String,
     pub logo: Option<ImagenVista>,
+    /// Texto alternativo del logo (si tiene).
+    pub alt: AltVista,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -86,6 +96,7 @@ pub struct LogoVista {
     pub id: String,
     pub titulo: String,
     pub imagen: ImagenVista,
+    pub alt: AltVista,
 }
 
 /// Imagen subida para un panel de la portada (`orden` = panel para el que se subió).
@@ -94,6 +105,18 @@ pub struct PortadaVista {
     pub id: String,
     pub orden: usize,
     pub imagen: ImagenVista,
+    pub titulo: String,
+    pub alt: AltVista,
+}
+
+/// Archivo en ImageKit que el índice de la galería no usa.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SueltoVista {
+    pub file_id: String,
+    pub ruta: String,
+    pub bytes: u64,
+    /// Subido hace muy poco (puede ser una publicación en curso): no se deja borrar aún.
+    pub reciente: bool,
 }
 
 /// Todo lo que la vista previa necesita de la galería, ya ordenado.
@@ -104,12 +127,16 @@ pub struct VistaGaleria {
     pub portada: Vec<PortadaVista>,
     pub equipo: Vec<IntegranteVista>,
     pub marca: Vec<LogoVista>,
-    pub sueltos: Vec<String>,
+    pub sueltos: Vec<SueltoVista>,
 }
 
 impl VistaGaleria {
     pub fn nombre_autor(&self, id: &str) -> String {
-        self.equipo.iter().find(|a| a.id == id).map(|a| a.nombre.clone()).unwrap_or_else(|| id.to_owned())
+        self.equipo
+            .iter()
+            .find(|a| a.id == id)
+            .map(|a| a.nombre.clone())
+            .unwrap_or_else(|| id.to_owned())
     }
 }
 
@@ -122,20 +149,41 @@ pub enum Destino {
     Marca,
 }
 
-/// Informe de compresión de un borrador (lo calcula axar-imaging; aquí, simulado).
+/// Un candidato probado por el compresor (fila de «Ver los N intentos»).
+#[derive(Clone, Debug, PartialEq)]
+pub struct IntentoVista {
+    /// webp, avif, webp-sin-perdida…
+    pub formato: String,
+    pub calidad: Option<u8>,
+    pub bytes: u64,
+    pub ssim: Option<f64>,
+    pub ssim_peor_zona: Option<f64>,
+    /// `None` con `ssim` presente = idéntica (PSNR infinito).
+    pub psnr: Option<f64>,
+    pub pasa: bool,
+}
+
+/// Informe de compresión de un borrador (lo calcula axar-imaging).
 #[derive(Clone, Debug, PartialEq)]
 pub struct InformeCompresion {
     pub bytes_antes: u64,
     pub bytes_despues: u64,
+    /// Formato final, legible («AVIF · calidad 70», «WebP sin pérdida», «JPEG original limpio»).
     pub formato: String,
     pub ancho: u32,
     pub alto: u32,
-    pub ssim: f64,
-    pub ssim_peor_zona: f64,
-    pub psnr: f64,
+    /// `None` = no se midió (se conservó el original sin recodificar).
+    pub ssim: Option<f64>,
+    pub ssim_peor_zona: Option<f64>,
+    /// `None` con `ssim` presente = idéntica (PSNR infinito).
+    pub psnr: Option<f64>,
     pub intentos: u32,
-    /// Pasa el umbral (SSIM ≥ 0,99, peor zona ≥ 0,97, PSNR ≥ 40 dB).
+    /// Pasa el umbral (SSIM ≥ 0,99, peor zona ≥ 0,97, PSNR ≥ 40 dB) o es sin pérdida.
     pub sin_perdida_visible: bool,
+    /// El veredicto tal como lo redacta el compresor.
+    pub veredicto: String,
+    pub candidatos: Vec<IntentoVista>,
+    pub milisegundos: u64,
 }
 
 /// Lo que la persona puede editar de un borrador antes de publicarlo.
@@ -174,21 +222,123 @@ pub enum Objetivo {
     Portada(String),
     Integrante(String),
     LogoDe(String),
+    /// Archivo suelto de ImageKit (por `fileId`).
+    Suelto(String),
     Marca(String),
+}
+
+/// Cambios de una edición: solo van los campos que la persona cambió.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct Edicion {
+    pub titulo: Option<String>,
+    pub nombre: Option<String>,
+    pub autor: Option<String>,
+    pub destacada: Option<bool>,
+    /// El texto alternativo va siempre completo (los dos idiomas).
+    pub alt: Option<AltVista>,
+}
+
+impl Edicion {
+    pub fn esta_vacia(&self) -> bool {
+        *self == Edicion::default()
+    }
+}
+
+/// Texto que no debe verse ni registrarse (la clave privada de ImageKit al configurar el acceso).
+/// `Debug` no muestra el contenido y se borra de la memoria al soltarse.
+#[derive(Clone, PartialEq)]
+pub struct Reservado(String);
+
+impl Reservado {
+    pub fn nuevo(s: String) -> Self {
+        Self(s)
+    }
+    /// Solo para pasarlo a quien lo guarda (Credential Manager) o lo usa.
+    pub fn contenido(&self) -> &str {
+        &self.0
+    }
+}
+
+impl std::fmt::Debug for Reservado {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Reservado(«oculto»)")
+    }
+}
+
+impl Drop for Reservado {
+    fn drop(&mut self) {
+        zeroize::Zeroize::zeroize(&mut self.0);
+    }
+}
+
+/// Estado de la comprobación de un acceso nuevo a ImageKit.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EstadoAcceso {
+    Comprobando,
+    /// No se pudo: texto para la persona (sin la clave).
+    Fallo(String),
 }
 
 /// Órdenes de la interfaz al resto de la app.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Orden {
     Recargar,
+    /// Configurar acceso: comprueba la dirección y la clave contra ImageKit y, si valen, las
+    /// guarda en el Administrador de credenciales de Windows y reinicia la app conectada.
+    GuardarAcceso {
+        endpoint: String,
+        clave: Reservado,
+    },
+    /// Desde «Configurar acceso»: reinicia la app en modo demo (ImageKit falso).
+    UsarDemo,
+    /// Crea un archivo de acceso cifrado (`.axaraccess`) para otra persona del equipo.
+    ExportarAcceso {
+        contrasena: Reservado,
+    },
+    /// Importa un archivo de acceso (elige el archivo en un cuadro de Windows).
+    ImportarAcceso {
+        contrasena: Reservado,
+    },
     /// Comprimir y medir estos archivos como borradores para `destino`.
-    PrepararArchivos { destino: Destino, rutas: Vec<PathBuf> },
-    Publicar { borrador: u64, datos: DatosBorrador },
-    Descartar { borrador: u64 },
+    PrepararArchivos {
+        destino: Destino,
+        rutas: Vec<PathBuf>,
+    },
+    /// Cancela la compresión de un borrador que aún se está preparando.
+    CancelarPreparacion {
+        borrador: u64,
+    },
+    Publicar {
+        borrador: u64,
+        datos: DatosBorrador,
+    },
+    Descartar {
+        borrador: u64,
+    },
     Borrar(Objetivo),
-    CambiarDestacada { pieza: String },
-    Mover { lista: Lista, id: String, antes: bool },
-    AnadirIntegrante { nombre: String },
+    /// Cambia textos, autor o destacada de un elemento (`Objetivo::LogoDe` no se edita).
+    Editar {
+        objetivo: Objetivo,
+        edicion: Edicion,
+    },
+    CambiarDestacada {
+        pieza: String,
+    },
+    /// Intercambia `id` con su vecino dentro de `visibles` (la lista tal como se ve: p. ej.
+    /// solo las destacadas, o solo las del filtro activo). Vacío = la lista completa.
+    Mover {
+        lista: Lista,
+        id: String,
+        antes: bool,
+        visibles: Vec<String>,
+    },
+    AnadirIntegrante {
+        nombre: String,
+    },
+    /// Vuelve a pedir la lista de archivos sueltos.
+    BuscarSueltos,
+    /// Prepara el diagnóstico (llega como [`Evento::Diagnostico`] para copiarlo).
+    CopiarDiagnostico,
     ActualizarAhora,
     PosponerActualizacion,
 }
@@ -211,30 +361,115 @@ pub struct EntradaRegistro {
 /// Estados del aviso de actualización (arriba a la derecha).
 #[derive(Clone, Debug, PartialEq)]
 pub enum EstadoActualizacion {
-    Disponible { instalada: String, nueva: String, notas_es: String, notas_en: String },
-    Descargando { nueva: String, hecho: u64, total: u64 },
-    Verificando { nueva: String },
-    Instalando { nueva: String },
-    Correcta { version: String },
-    Fallida { instalada: String, motivo: String },
+    Disponible {
+        instalada: String,
+        nueva: String,
+        notas_es: String,
+        notas_en: String,
+    },
+    Descargando {
+        nueva: String,
+        hecho: u64,
+        total: u64,
+    },
+    Verificando {
+        nueva: String,
+    },
+    Instalando {
+        nueva: String,
+    },
+    Correcta {
+        version: String,
+    },
+    Fallida {
+        instalada: String,
+        motivo: String,
+    },
+}
+
+/// Estado de la conexión con el almacén (se ve en la barra).
+#[derive(Clone, Debug, PartialEq)]
+pub enum EstadoConexion {
+    /// Leyendo por primera vez.
+    Conectando,
+    EnLinea,
+    /// No se pudo leer: se reintenta sola en `reintento_s` segundos (`None` = no se reintenta).
+    SinConexion {
+        mensaje: String,
+        reintento_s: Option<u64>,
+    },
+}
+
+/// Lo que falta para poder administrar la galería real (pantalla «Configurar acceso»).
+#[derive(Clone, Debug, PartialEq)]
+pub struct AccesoPendiente {
+    /// Mostrar el formulario para escribir dirección y clave.
+    pub formulario: bool,
+    pub titulo: String,
+    /// Párrafos de explicación (qué falta, por qué y qué viene después).
+    pub explicacion: Vec<String>,
 }
 
 /// Eventos del resto de la app hacia la interfaz.
 #[derive(Clone, Debug)]
 pub enum Evento {
-    Modo { demo: bool },
+    Modo {
+        demo: bool,
+    },
     Galeria(VistaGaleria),
     /// Píxeles de una imagen ya publicada o de un borrador (por `id`).
-    Imagen { id: String, pixeles: Pixeles },
-    BorradorNuevo { borrador: u64, nombre_archivo: String, destino: Destino },
-    BorradorListo { borrador: u64, informe: InformeCompresion, vista: ImagenVista },
-    BorradorFallido { borrador: u64, mensaje: String },
-    Publicado { borrador: u64 },
-    PublicacionFallida { borrador: u64, mensaje: String },
+    Imagen {
+        id: String,
+        pixeles: Pixeles,
+    },
+    BorradorNuevo {
+        borrador: u64,
+        nombre_archivo: String,
+        destino: Destino,
+    },
+    /// Avance de la compresión (0–1) y qué se está probando.
+    Progreso {
+        borrador: u64,
+        fraccion: f32,
+        texto: String,
+    },
+    BorradorListo {
+        borrador: u64,
+        informe: InformeCompresion,
+        vista: ImagenVista,
+    },
+    BorradorFallido {
+        borrador: u64,
+        mensaje: String,
+    },
+    /// La compresión se canceló: la tarjeta desaparece.
+    BorradorCancelado {
+        borrador: u64,
+    },
+    Publicado {
+        borrador: u64,
+    },
+    PublicacionFallida {
+        borrador: u64,
+        mensaje: String,
+    },
     /// Aviso flotante. Los errores se quedan hasta que se cierran.
-    Aviso { gravedad: Gravedad, texto: String, reintentar: Option<Orden> },
+    Aviso {
+        gravedad: Gravedad,
+        texto: String,
+        reintentar: Option<Orden>,
+    },
     Registro(EntradaRegistro),
     Actualizacion(Option<EstadoActualizacion>),
+    Conexion(EstadoConexion),
+    /// Operación en curso («Guardando el orden…»); `None` = en reposo.
+    Trabajando(Option<String>),
+    /// Texto del diagnóstico, listo para copiar al portapapeles.
+    Diagnostico(String),
+    /// Resultado de comprobar el acceso nuevo (`None` = nada en curso).
+    EstadoAcceso(Option<EstadoAcceso>),
+    /// `Some`: no se puede administrar la galería real; se muestra «Configurar acceso».
+    Acceso(Option<AccesoPendiente>),
 }
 
 /// Los dos extremos del canal, del lado de la interfaz.
@@ -253,7 +488,16 @@ pub struct ConexionApp {
 pub fn conectar() -> (Conexion, ConexionApp) {
     let (to, ro) = channel();
     let (te, re) = channel();
-    (Conexion { ordenes: to, eventos: re }, ConexionApp { ordenes: ro, eventos: te })
+    (
+        Conexion {
+            ordenes: to,
+            eventos: re,
+        },
+        ConexionApp {
+            ordenes: ro,
+            eventos: te,
+        },
+    )
 }
 
 #[cfg(test)]
@@ -262,7 +506,10 @@ mod pruebas {
 
     #[test]
     fn sin_alt_en_los_dos_idiomas_no_se_publica() {
-        let mut d = DatosBorrador { titulo: "Cañón".into(), ..Default::default() };
+        let mut d = DatosBorrador {
+            titulo: "Cañón".into(),
+            ..Default::default()
+        };
         assert!(!d.publicable(true));
         d.alt_es = "Un cañón".into();
         assert!(!d.publicable(true));
@@ -281,6 +528,9 @@ mod pruebas {
         ui.ordenes.send(Orden::Recargar).unwrap();
         assert_eq!(app.ordenes.recv().unwrap(), Orden::Recargar);
         app.eventos.send(Evento::Modo { demo: true }).unwrap();
-        assert!(matches!(ui.eventos.recv().unwrap(), Evento::Modo { demo: true }));
+        assert!(matches!(
+            ui.eventos.recv().unwrap(),
+            Evento::Modo { demo: true }
+        ));
     }
 }

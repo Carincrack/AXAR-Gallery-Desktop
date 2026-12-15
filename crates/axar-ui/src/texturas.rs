@@ -26,14 +26,19 @@ pub struct Texturas {
 }
 
 fn opciones() -> TextureOptions {
-    TextureOptions { mipmap_mode: Some(egui::TextureFilter::Linear), ..TextureOptions::LINEAR }
+    TextureOptions {
+        mipmap_mode: Some(egui::TextureFilter::Linear),
+        ..TextureOptions::LINEAR
+    }
 }
 
 /// Luminancia de `grayscale(1)` (matriz de Filter Effects: 0,2126 / 0,7152 / 0,0722).
 pub fn a_gris(rgba: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(rgba.len());
-    for p in rgba.chunks_exact(4) {
-        let l = (0.2126 * p[0] as f32 + 0.7152 * p[1] as f32 + 0.0722 * p[2] as f32).round().clamp(0.0, 255.0) as u8;
+    for p in rgba.as_chunks::<4>().0 {
+        let l = (0.2126 * p[0] as f32 + 0.7152 * p[1] as f32 + 0.0722 * p[2] as f32)
+            .round()
+            .clamp(0.0, 255.0) as u8;
         out.extend_from_slice(&[l, l, l, p[3]]);
     }
     out
@@ -44,13 +49,20 @@ impl Texturas {
         let tam = [px.ancho as usize, px.alto as usize];
         let img = ColorImage::from_rgba_unmultiplied(tam, &px.rgba);
         let color = ctx.load_texture(format!("img:{id}"), img, opciones());
-        let mut t = Textura { color, gris: None, ancho: px.ancho, alto: px.alto, pixeles: Some(px) };
+        let mut t = Textura {
+            color,
+            gris: None,
+            ancho: px.ancho,
+            alto: px.alto,
+            pixeles: Some(px),
+        };
         self.bytes_gpu += (tam[0] * tam[1] * 4) as u64;
         if con_gris {
             self.hacer_gris(ctx, id, &mut t);
         }
         if let Some(vieja) = self.mapa.insert(id.to_owned(), t) {
-            self.bytes_gpu -= (vieja.ancho as u64 * vieja.alto as u64 * 4) * if vieja.gris.is_some() { 2 } else { 1 };
+            self.bytes_gpu -= (vieja.ancho as u64 * vieja.alto as u64 * 4)
+                * if vieja.gris.is_some() { 2 } else { 1 };
         }
     }
 

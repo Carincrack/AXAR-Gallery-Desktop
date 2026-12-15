@@ -10,7 +10,8 @@ use std::sync::Arc;
 use eframe::egui::{self, FontData, FontDefinitions, FontFamily, FontId, FontTweak};
 
 static JOST_LATIN: &[u8] = include_bytes!("../../../recursos/fuentes/Jost-Latin-Variable.ttf");
-static JOST_LATIN_EXT: &[u8] = include_bytes!("../../../recursos/fuentes/Jost-LatinExt-Variable.ttf");
+static JOST_LATIN_EXT: &[u8] =
+    include_bytes!("../../../recursos/fuentes/Jost-LatinExt-Variable.ttf");
 
 /// Pesos registrados (los del CSS).
 pub const PESOS: [u16; 7] = [200, 300, 350, 400, 450, 500, 600];
@@ -24,7 +25,10 @@ fn nombre(peso: u16) -> String {
 
 /// El peso registrado más cercano.
 pub fn peso_cercano(peso: u16) -> u16 {
-    *PESOS.iter().min_by_key(|p| (**p as i32 - peso as i32).abs()).unwrap()
+    *PESOS
+        .iter()
+        .min_by_key(|p| (**p as i32 - peso as i32).abs())
+        .unwrap()
 }
 
 /// Fuente Jost de `peso` y `tamano` (puntos lógicos). El tamaño se redondea a medio punto
@@ -39,27 +43,49 @@ pub fn jost(peso: u16, tamano: f32) -> FontId {
 pub fn instalar(ctx: &egui::Context) {
     let mut defs = FontDefinitions::default();
     // respaldo para flechas y símbolos que Jost no trae (←, ↓, ◐…)
-    let mut respaldo: Vec<String> = defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
+    let mut respaldo: Vec<String> = defs
+        .families
+        .get(&FontFamily::Proportional)
+        .cloned()
+        .unwrap_or_default();
     // Las flechas y símbolos de la web (← → ↑ ↓ ◐ ▶) no están en Jost ni en la fuente de
     // respaldo de egui; en el navegador salen de Segoe UI Symbol. Se lee la del sistema
     // (no se distribuye); si no existe, esos signos se ven con la de egui o no se ven.
     let windir = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into());
-    if let Ok(bytes) = std::fs::read(std::path::Path::new(&windir).join("Fonts").join("seguisym.ttf")) {
-        defs.font_data.insert("simbolos".into(), Arc::new(FontData::from_owned(bytes)));
+    if let Ok(bytes) = std::fs::read(
+        std::path::Path::new(&windir)
+            .join("Fonts")
+            .join("seguisym.ttf"),
+    ) {
+        defs.font_data
+            .insert("simbolos".into(), Arc::new(FontData::from_owned(bytes)));
         respaldo.insert(0, "simbolos".into());
     }
     for peso in PESOS {
-        let tweak = FontTweak { coords: egui::epaint::text::VariationCoords::new([("wght", peso as f32)]), ..Default::default() };
+        let tweak = FontTweak {
+            coords: egui::epaint::text::VariationCoords::new([("wght", peso as f32)]),
+            ..Default::default()
+        };
         let a = format!("{}-latin", nombre(peso));
         let b = format!("{}-ext", nombre(peso));
-        defs.font_data.insert(a.clone(), Arc::new(FontData::from_static(JOST_LATIN).tweak(tweak.clone())));
-        defs.font_data.insert(b.clone(), Arc::new(FontData::from_static(JOST_LATIN_EXT).tweak(tweak)));
+        defs.font_data.insert(
+            a.clone(),
+            Arc::new(FontData::from_static(JOST_LATIN).tweak(tweak.clone())),
+        );
+        defs.font_data.insert(
+            b.clone(),
+            Arc::new(FontData::from_static(JOST_LATIN_EXT).tweak(tweak)),
+        );
         let mut familia = vec![a, b];
         familia.extend(respaldo.iter().cloned());
-        defs.families.insert(FontFamily::Name(nombre(peso).into()), familia);
+        defs.families
+            .insert(FontFamily::Name(nombre(peso).into()), familia);
     }
     // la proporcional por defecto = Jost 350 (texto de los campos)
-    let mut prop = vec![format!("{}-latin", nombre(NORMAL)), format!("{}-ext", nombre(NORMAL))];
+    let mut prop = vec![
+        format!("{}-latin", nombre(NORMAL)),
+        format!("{}-ext", nombre(NORMAL)),
+    ];
     prop.extend(respaldo);
     defs.families.insert(FontFamily::Proportional, prop);
     ctx.set_fonts(defs);

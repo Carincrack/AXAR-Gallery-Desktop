@@ -7,7 +7,7 @@ use crate::app::{rotulo_grupo, AxarApp, Dialogo, Seccion};
 use crate::componentes::{self as c, Chip, Estilo, Tam, Txt};
 use crate::geometria::Ancho;
 use crate::i18n::{Idioma, T};
-use crate::modelo::Orden;
+use crate::modelo::{EstadoConexion, Orden};
 use crate::tema::{marco, medidas};
 use crate::tipografia;
 
@@ -19,20 +19,37 @@ impl AxarApp {
         let alto = if estrecha { 140.0 } else { 96.0 };
         let r = Rect::from_min_size(pantalla.min, vec2(pantalla.width(), alto));
         ui.painter().rect_filled(r, 0.0, marco::MARCO);
-        ui.painter().hline(r.x_range(), r.bottom() - 0.5, Stroke::new(1.0, marco::LINEA));
+        ui.painter().hline(
+            r.x_range(),
+            r.bottom() - 0.5,
+            Stroke::new(1.0, marco::LINEA),
+        );
 
         // --- fila 1: marca + estado ------------------------------------------------------
         let y1 = r.top() + 10.0;
         let fila1 = 32.0;
-        let logo = Txt::new(600, 1.05 * medidas::REM, marco::TEXTO).esp(0.32).lh(1.0);
+        let logo = Txt::new(600, 1.05 * medidas::REM, marco::TEXTO)
+            .esp(0.32)
+            .lh(1.0);
         let g = c::componer(ui, "AXAR", logo, f32::INFINITY);
         let base = y1 + fila1 * 0.5;
         let w_logo = g.size().x;
-        ui.painter().galley(pos2(r.left() + margen, base - g.size().y * 0.5), g, marco::TEXTO);
+        ui.painter().galley(
+            pos2(r.left() + margen, base - g.size().y * 0.5),
+            g,
+            marco::TEXTO,
+        );
         if !estrecha || pantalla.width() > 760.0 {
             let t = Txt::new(tipografia::NORMAL, 0.95 * medidas::REM, marco::SUAVE).lh(1.0);
             let g = c::componer(ui, T::TituloApp.en(es), t, f32::INFINITY);
-            ui.painter().galley(pos2(r.left() + margen + w_logo + 14.0, base - g.size().y * 0.5 + 1.0), g, marco::SUAVE);
+            ui.painter().galley(
+                pos2(
+                    r.left() + margen + w_logo + 14.0,
+                    base - g.size().y * 0.5 + 1.0,
+                ),
+                g,
+                marco::SUAVE,
+            );
         }
 
         // derecha: sello, revisión, Registro, Recargar (de derecha a izquierda)
@@ -47,16 +64,44 @@ impl AxarApp {
         let tam = recargar.tamano(ui);
         x -= tam.x;
         let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
-        if recargar.pintar(ui, &mut self.anim, Id::unique("recargar"), rr, marco::TEXTO).clicked() {
+        if recargar
+            .pintar(ui, &mut self.anim, Id::unique("recargar"), rr, marco::TEXTO)
+            .clicked()
+        {
             self.enviar(Orden::Recargar);
         }
-        let reg = Chip::new(&texto_registro, if errores > 0 { Estilo::Alarma } else { Estilo::Chip }, Tam::Pequeno)
-            .etiqueta(format!("{texto_registro}: abrir el registro de la sesión"));
+        let reg = Chip::new(
+            &texto_registro,
+            if errores > 0 {
+                Estilo::Alarma
+            } else {
+                Estilo::Chip
+            },
+            Tam::Pequeno,
+        )
+        .etiqueta(format!("{texto_registro}: abrir el registro de la sesión"));
         let tam = reg.tamano(ui);
         x -= tam.x + 6.0;
         let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
-        if reg.pintar(ui, &mut self.anim, Id::unique("registro"), rr, marco::TEXTO).clicked() {
+        if reg
+            .pintar(ui, &mut self.anim, Id::unique("registro"), rr, marco::TEXTO)
+            .clicked()
+        {
             self.dialogo = Some(Dialogo::Registro);
+        }
+        if !self.demo && self.acceso.is_none() {
+            let ch = Chip::new("Compartir acceso", Estilo::Chip, Tam::Pequeno).etiqueta(
+                "Crear un archivo de acceso cifrado para que otra persona del equipo se conecte",
+            );
+            let tam = ch.tamano(ui);
+            x -= tam.x + 6.0;
+            let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
+            if ch
+                .pintar(ui, &mut self.anim, Id::unique("compartir-acceso"), rr, marco::TEXTO)
+                .clicked()
+            {
+                self.dialogo = Some(Dialogo::CompartirAcceso);
+            }
         }
         // «Borradores (n)»: solo si hay alguno sin publicar; vuelve a abrir el cajón
         let pendientes = self.borradores_pendientes();
@@ -66,22 +111,75 @@ impl AxarApp {
             let tam = ch.tamano(ui);
             x -= tam.x + 6.0;
             let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
-            if ch.pintar(ui, &mut self.anim, Id::unique("borradores"), rr, marco::TEXTO).clicked() {
+            if ch
+                .pintar(
+                    ui,
+                    &mut self.anim,
+                    Id::unique("borradores"),
+                    rr,
+                    marco::TEXTO,
+                )
+                .clicked()
+            {
                 self.cajon_abierto = true;
             }
+        }
+        // estado de la conexión y operación en curso (también en ventanas estrechas)
+        let estado = match &self.conexion {
+            EstadoConexion::SinConexion {
+                reintento_s: Some(s),
+                ..
+            } => Some((
+                format!("Sin conexión · se reintenta en {s} s"),
+                marco::PELIGRO,
+            )),
+            EstadoConexion::SinConexion {
+                reintento_s: None, ..
+            } => Some(("Sin conexión".to_owned(), marco::PELIGRO)),
+            EstadoConexion::Conectando => Some(("Conectando…".to_owned(), marco::SUAVE)),
+            EstadoConexion::EnLinea => self.trabajando.clone().map(|t| (t, marco::ACENTO)),
+        };
+        if let Some((texto, color)) = estado {
+            let t = Txt::new(tipografia::NORMAL, 0.85 * medidas::REM, color).lh(1.0);
+            let gg = c::componer(ui, &texto, t, 320.0);
+            x -= gg.size().x + 14.0;
+            ui.painter()
+                .galley(pos2(x, base - gg.size().y * 0.5), gg, color);
         }
         if !estrecha {
             if let Some(g) = &self.galeria {
                 let t = Txt::new(tipografia::NORMAL, 0.85 * medidas::REM, marco::SUAVE).lh(1.0);
-                let gg = c::componer(ui, &T::Revision.con(es, &[("n", &g.revision.to_string())]), t, f32::INFINITY);
+                let gg = c::componer(
+                    ui,
+                    &T::Revision.con(es, &[("n", &g.revision.to_string())]),
+                    t,
+                    f32::INFINITY,
+                );
                 x -= gg.size().x + 14.0;
-                ui.painter().galley(pos2(x, base - gg.size().y * 0.5), gg, marco::SUAVE);
+                ui.painter()
+                    .galley(pos2(x, base - gg.size().y * 0.5), gg, marco::SUAVE);
             }
-            let sello = Txt::new(tipografia::NORMAL, 0.8 * medidas::REM, if self.demo { marco::ACENTO } else { marco::BIEN }).esp(0.08).mayus().lh(1.0);
-            let texto = if self.demo { T::SelloDemo.en(es) } else { "ImageKit" };
+            let sello = Txt::new(
+                tipografia::NORMAL,
+                0.8 * medidas::REM,
+                if self.demo {
+                    marco::ACENTO
+                } else {
+                    marco::BIEN
+                },
+            )
+            .esp(0.08)
+            .mayus()
+            .lh(1.0);
+            let texto = if self.demo {
+                T::SelloDemo.en(es)
+            } else {
+                "ImageKit"
+            };
             let gg = c::componer(ui, texto, sello, f32::INFINITY);
             x -= gg.size().x + 10.0;
-            ui.painter().galley(pos2(x, base - gg.size().y * 0.5), gg, marco::ACENTO);
+            ui.painter()
+                .galley(pos2(x, base - gg.size().y * 0.5), gg, marco::ACENTO);
         }
 
         // --- fila 2: secciones + opciones de vista ------------------------------------------
@@ -89,13 +187,27 @@ impl AxarApp {
         let mut xn = r.left() + margen;
         for s in Seccion::TODAS {
             let actual = s == self.seccion_actual;
-            let chip = Chip::new(s.texto().en(es), Estilo::Chip, Tam::Libre { alto: 34.0, relleno: 20.0, letra: 0.95 * medidas::REM })
-                .activo(actual)
-                .etiqueta(format!("Ir a {}", s.texto().en(es)));
+            let chip = Chip::new(
+                s.texto().en(es),
+                Estilo::Chip,
+                Tam::Libre {
+                    alto: 34.0,
+                    relleno: 20.0,
+                    letra: 0.95 * medidas::REM,
+                },
+            )
+            .activo(actual)
+            .etiqueta(format!("Ir a {}", s.texto().en(es)));
             let tam = chip.tamano(ui);
             let rr = Rect::from_min_size(pos2(xn, y2), tam);
             let color = if actual { marco::TEXTO } else { marco::SUAVE };
-            let resp = chip.pintar(ui, &mut self.anim, Id::unique(("nav", s.indice())), rr, color);
+            let resp = chip.pintar(
+                ui,
+                &mut self.anim,
+                Id::unique(("nav", s.indice())),
+                rr,
+                color,
+            );
             if resp.clicked() {
                 self.ir_a = Some(s);
                 self.seccion_actual = s;
@@ -104,20 +216,59 @@ impl AxarApp {
         }
 
         // opciones: en ventanas estrechas pasan a una tercera fila
-        let (mut xo, yo) = if estrecha { (r.left() + margen, y2 + 44.0) } else { (0.0, y2 + 2.0) };
+        let (mut xo, yo) = if estrecha {
+            (r.left() + margen, y2 + 44.0)
+        } else {
+            (0.0, y2 + 2.0)
+        };
         let grupos: [(T, [(T, bool, u8); 2]); 3] = [
-            (T::VerComo, [(T::Pc, self.opciones.ancho == Ancho::Pc, 0), (T::Telefono, self.opciones.ancho == Ancho::Telefono, 1)]),
-            (T::Tema, [(T::Oscuro, !self.opciones.claro, 2), (T::Claro, self.opciones.claro, 3)]),
-            (T::IdiomaEt, [(T::Pc, self.opciones.idioma == Idioma::Es, 4), (T::Pc, self.opciones.idioma == Idioma::En, 5)]),
+            (
+                T::VerComo,
+                [
+                    (T::Pc, self.opciones.ancho == Ancho::Pc, 0),
+                    (T::Telefono, self.opciones.ancho == Ancho::Telefono, 1),
+                ],
+            ),
+            (
+                T::Tema,
+                [
+                    (T::Oscuro, !self.opciones.claro, 2),
+                    (T::Claro, self.opciones.claro, 3),
+                ],
+            ),
+            (
+                T::IdiomaEt,
+                [
+                    (T::Pc, self.opciones.idioma == Idioma::Es, 4),
+                    (T::Pc, self.opciones.idioma == Idioma::En, 5),
+                ],
+            ),
         ];
         if !estrecha {
             // medir para alinear a la derecha
             let mut w = 0.0;
             for (et, ops) in &grupos {
-                w += c::ancho_texto(ui, et.en(es), Txt::new(tipografia::NORMAL, 0.8 * medidas::REM, marco::SUAVE)) + 6.0;
+                w += c::ancho_texto(
+                    ui,
+                    et.en(es),
+                    Txt::new(tipografia::NORMAL, 0.8 * medidas::REM, marco::SUAVE),
+                ) + 6.0;
                 for (i, (t, _, _)) in ops.iter().enumerate() {
-                    let s = if matches!(et, T::IdiomaEt) { if i == 0 { "ES" } else { "EN" } } else { t.en(es) };
-                    w += c::ancho_texto(ui, s, Txt::new(tipografia::NORMAL, 0.88 * medidas::REM, marco::SUAVE)) + 24.0 + 2.0;
+                    let s = if matches!(et, T::IdiomaEt) {
+                        if i == 0 {
+                            "ES"
+                        } else {
+                            "EN"
+                        }
+                    } else {
+                        t.en(es)
+                    };
+                    w += c::ancho_texto(
+                        ui,
+                        s,
+                        Txt::new(tipografia::NORMAL, 0.88 * medidas::REM, marco::SUAVE),
+                    ) + 24.0
+                        + 2.0;
                 }
                 w += 18.0;
             }
@@ -136,7 +287,15 @@ impl AxarApp {
                 } else {
                     (t.en(es).to_owned(), format!("{}: {}", et.en(es), t.en(es)))
                 };
-                let resp = c::seg(ui, &mut self.anim, Id::unique(("seg", gi, i)), pos2(xo, yo), &s, *pulsado, &etiqueta);
+                let resp = c::seg(
+                    ui,
+                    &mut self.anim,
+                    Id::unique(("seg", gi, i)),
+                    pos2(xo, yo),
+                    &s,
+                    *pulsado,
+                    &etiqueta,
+                );
                 if resp.clicked() {
                     match codigo {
                         0 => self.opciones.ancho = Ancho::Pc,
