@@ -10,18 +10,18 @@ Notas:
 
 | # | Prueba original | Destino en Rust | Estado |
 |---|---|---|---|
-| 1 | `compresion`: calidad: imágenes idénticas → SSIM 1 y PSNR infinito; con ruido baja | axar-imaging | ⬜ |
-| 2 | `compresion`: degradado suave: comprime y pasa el umbral | axar-imaging | ⬜ |
-| 3 | `compresion`: ruido aleatorio: no crece y no hace trampas con el umbral | axar-imaging | ⬜ |
-| 4 | `compresion`: texto y bordes nítidos: pasa el umbral (también en la peor zona) | axar-imaging | ⬜ |
-| 5 | `compresion`: plano con transparencia: sin pérdida, conserva el alfa exacto | axar-imaging | ⬜ |
-| 6 | `compresion`: imagen muy grande: se limita a 3840 px de lado largo; una pequeña no se amplía | axar-imaging | ⬜ |
-| 7 | `compresion`: EXIF rotado: se aplica el giro y desaparece el EXIF (privacidad) | axar-imaging | ⬜ |
-| 8 | `compresion`: archivo corrupto, falso o SVG: error claro, sin fallo del proceso | axar-imaging | ⬜ |
-| 9 | `compresion`: grande con mucho grano: si ninguna versión reducida ocupa menos, se conserva el original (más pequeño) | axar-imaging | ⬜ |
-| 10 | `compresion`: JPEG ya muy comprimido: nunca devuelve algo más grande que el original | axar-imaging | ⬜ |
-| 11 | `compresion`: quitar metadatos sin recodificar: JPEG y PNG siguen siendo idénticos a la vista | axar-imaging | ⬜ |
-| 12 | `compresion`: pixel art: pocos colores → incluye candidato sin pérdida | axar-imaging | ⬜ |
+| 1 | `compresion`: calidad: imágenes idénticas → SSIM 1 y PSNR infinito; con ruido baja | axar-imaging | 🟦 |
+| 2 | `compresion`: degradado suave: comprime y pasa el umbral | axar-imaging | 🟦 |
+| 3 | `compresion`: ruido aleatorio: no crece y no hace trampas con el umbral | axar-imaging | 🟦 |
+| 4 | `compresion`: texto y bordes nítidos: pasa el umbral (también en la peor zona) | axar-imaging | 🟦 |
+| 5 | `compresion`: plano con transparencia: sin pérdida, conserva el alfa exacto | axar-imaging | 🟦 |
+| 6 | `compresion`: imagen muy grande: se limita a 3840 px de lado largo; una pequeña no se amplía | axar-imaging | 🟦 |
+| 7 | `compresion`: EXIF rotado: se aplica el giro y desaparece el EXIF (privacidad) | axar-imaging | 🟦 |
+| 8 | `compresion`: archivo corrupto, falso o SVG: error claro, sin fallo del proceso | axar-imaging | 🟦 |
+| 9 | `compresion`: grande con mucho grano: si ninguna versión reducida ocupa menos, se conserva el original (más pequeño) | axar-imaging | 🟦 |
+| 10 | `compresion`: JPEG ya muy comprimido: nunca devuelve algo más grande que el original | axar-imaging | 🟦 |
+| 11 | `compresion`: quitar metadatos sin recodificar: JPEG y PNG siguen siendo idénticos a la vista | axar-imaging | 🟦 |
+| 12 | `compresion`: pixel art: pocos colores → incluye candidato sin pérdida | axar-imaging | 🟦 |
 | 13 | `entrega`: urlImagen: transformaciones correctas y nunca amplía | (se queda en JavaScript: es de la galería pública, no del panel) | ⬜ |
 | 14 | `entrega`: srcset: escalera hasta el ancho real, sin pasarse | (se queda en JavaScript: es de la galería pública, no del panel) | ⬜ |
 | 15 | `entrega`: atributos de <img>: alt por idioma, tamaño reservado, sizes por diseño | (se queda en JavaScript: es de la galería pública, no del panel) | ⬜ |

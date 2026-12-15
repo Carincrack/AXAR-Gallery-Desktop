@@ -4,5 +4,27 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 license.workspace = true
+description = "Compresión honesta y medida de imágenes (port del pipeline de AXAR-Admin, sin sharp)"
 
+# Decisiones de dependencias: ver docs/COMPRESION-RUST-VS-SHARP.md, sección «Crates elegidos».
 [dependencies]
+# Decodificación de JPEG (zune-jpeg), PNG, GIF y TIFF en Rust puro. WebP y AVIF van aparte.
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "gif", "tiff"] }
+# libwebp 1.6.0 (la MISMA versión que trae sharp 0.35.6), compilada estática con cc: codificar y decodificar WebP.
+libwebp-sys = "0.14.5"
+# AVIF: codificador rav1e (Rust + nasm), siempre 4:4:4.
+ravif = "0.13.0"
+# AVIF: decodificador rav1d (port a Rust de dav1d) + parser HEIF.
+avif-decode = { version = "3.0.0", default-features = false }
+# Reducción Lanczos3 con alfa premultiplicado (como sharp/libvips).
+fast_image_resize = "6.2.0"
+# Gestión de color en Rust puro: perfil ICC incrustado → sRGB.
+moxcms = "0.8.2"
+# Paralelismo: búsquedas WebP y AVIF a la vez y franjas del SSIM.
+rayon = "1.12.0"
+# Informe serializable con los MISMOS nombres de campo que el panel Node.
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+proptest = "1.12.0"
+serde_json = "1"
