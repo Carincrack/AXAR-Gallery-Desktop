@@ -34,14 +34,15 @@ Por qué egui encaja con la identidad visual de AXAR:
 - **Transiciones.** Interpolación propia con las mismas curvas (`cubic-bezier(0.7, 0, 0.2, 1)`, 0,2–0,7 s) y
   repintado solo mientras hay animación: en reposo la CPU está a cero.
 - **Seguridad y mantenimiento.** Una sola cadena de herramientas (Rust), sin motor web que actualizar.
-- **Rendimiento.** Arranque en milisegundos y memoria baja; se mide en el prototipo (fase 1) con la
-  alternativa de renderizado (`glow`/OpenGL frente a `wgpu`/DX12) y se elige con números, no a ojo.
+- **Rendimiento.** Medido en el prototipo (fase 1): se elige `glow` (OpenGL) frente a `wgpu` (DX12) por arranque
+  0,3–0,7 s frente a ~1 s, 150 MB frente a 350 MB de memoria y 0 % de CPU en reposo (ver docs/PROTOTIPO-UI.md).
 - Accesibilidad: AccessKit (lector de pantalla) y teclado completo; arrastrar y soltar desde el Explorador
   (winit); selector de archivos nativo (`rfd`).
 
 **Limitaciones conocidas, declaradas antes de sustituir nada:**
-1. *Jost variable.* egui no aplica ejes de fuente variable. Se generan instancias estáticas (300/400/500)
-   desde la fuente con licencia OFL (se conserva su licencia). El peso intermedio 350 del CSS pasa a 300/400.
+1. *Jost variable.* (Corregido tras el prototipo, fase 1) egui 0.38 SÍ aplica ejes de fuente variable: se usa la Jost
+   variable con los pesos exactos del CSS (licencia OFL conservada en `recursos/`). Las flechas y símbolos que Jost no
+   trae se leen de Segoe UI Symbol del propio Windows, sin distribuirla.
 2. *`filter: grayscale()` de los paneles.* Se resuelve con una copia en grises de la textura (solo portada) o
    un sombreador; el prototipo decide cuál.
 3. *Texto sin composición tipográfica avanzada.* Suficiente para español e inglés; no hay ligaduras.
@@ -73,7 +74,7 @@ AXAR-Gallery-Desktop\
   installer\                script del instalador (Inno Setup), iconos
   .github\workflows\        compilación y publicación de versiones
   docs\                     este documento, PARIDAD.md, PROTOTIPO-UI.md, SEGURIDAD.md
-  recursos\                 fuentes Jost estáticas, iconos, fotos de muestra (solo pruebas)
+  recursos\                 fuentes Jost (variable), iconos, fotos de muestra (solo pruebas)
 ```
 
 Datos de usuario (nunca se borran al actualizar): `%APPDATA%\AXAR Gallery Desktop\` (preferencias, registro
