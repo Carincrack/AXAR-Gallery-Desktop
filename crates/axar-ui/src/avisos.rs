@@ -629,3 +629,73 @@ impl AxarApp {
         ctx.request_repaint();
     }
 }
+
+impl AxarApp {
+    /// Pantalla de bienvenida al abrir la app: marca, saludo y una línea que carga. Se queda
+    /// hasta que la galería está leída (mínimo ~2 s para que se aprecie) y se desvanece sola.
+    pub(crate) fn pantalla_bienvenida(&mut self, ctx: &egui::Context, pantalla: Rect) {
+        if self.bienvenida_hecha {
+            return;
+        }
+        let ahora = ctx.input(|i| i.time);
+        let t0 = *self.bienvenida_ini.get_or_insert(ahora);
+        let t = (ahora - t0) as f32;
+        let listo = (self.galeria.is_some() || self.acceso.is_some()) && t >= 2.2 || t > 12.0;
+        if listo && self.bienvenida_fin.is_none() {
+            self.bienvenida_fin = Some(ahora);
+        }
+        let alfa = match self.bienvenida_fin {
+            Some(f) => 1.0 - ((ahora - f) / 0.6) as f32,
+            None => 1.0,
+        };
+        if alfa <= 0.0 {
+            self.bienvenida_hecha = true;
+            return;
+        }
+        let a = alfa.clamp(0.0, 1.0);
+        // aparición escalonada: cada elemento entra con su retraso
+        let entra = |retraso: f32| ((t - retraso) / 0.6).clamp(0.0, 1.0);
+        let suave = |x: f32| x * x * (3.0 - 2.0 * x);
+        egui::Area::new(Id::new("bienvenida"))
+            .order(egui::Order::Debug)
+            .fixed_pos(pantalla.min)
+            .interactable(true)
+            .show(ctx, |ui| {
+                ui.allocate_rect(pantalla, egui::Sense::click_and_drag());
+                let p = ui.painter();
+                p.rect_filled(pantalla, 0.0, crate::tema::con_alfa(marco::FONDO, a));
+                let c = pantalla.center();
+                // resplandor suave detrás de la marca
+                for i in 0..10 {
+                    let r = 40.0 + i as f32 * 26.0;
+                    p.circle_filled(pos2(c.x, c.y - 20.0), r, crate::tema::con_alfa(marco::VIOLETA, 0.012 * a * suave(entra(0.0))));
+                }
+                // marca
+                let e1 = suave(entra(0.15));
+                let g = c::componer(ui, "AXAR", Txt::new(600, 3.0 * medidas::REM, crate::tema::con_alfa(marco::TEXTO, a * e1)).esp(0.5).lh(1.0), 600.0);
+                let w = g.size().x;
+                ui.painter().galley(pos2(c.x - w * 0.5, c.y - 48.0 + (1.0 - e1) * 14.0), g, marco::TEXTO);
+                // subtítulo
+                let e2 = suave(entra(0.5));
+                let g = c::componer(ui, "GALLERY DESKTOP", Txt::new(tipografia::NORMAL, 0.85 * medidas::REM, crate::tema::con_alfa(marco::SUAVE, a * e2)).esp(0.36).lh(1.0), 600.0);
+                let w = g.size().x;
+                ui.painter().galley(pos2(c.x - w * 0.5, c.y + 20.0), g, marco::SUAVE);
+                // saludo
+                let e3 = suave(entra(0.9));
+                let g = c::componer(ui, "Bienvenido", Txt::new(tipografia::NORMAL, 1.0 * medidas::REM, crate::tema::con_alfa(marco::ACENTO, a * e3)).lh(1.0), 600.0);
+                let w = g.size().x;
+                ui.painter().galley(pos2(c.x - w * 0.5, c.y + 62.0), g, marco::ACENTO);
+                // línea que carga: un destello violeta recorre un hilo fino
+                let largo = 180.0;
+                let y = c.y + 104.0;
+                let x0 = c.x - largo * 0.5;
+                ui.painter().hline(x0..=x0 + largo, y, Stroke::new(1.5, crate::tema::con_alfa(marco::LINEA, a * e3)));
+                let fase = (t * 0.8).fract();
+                let (ini, fin) = ((fase * 1.6 - 0.3).clamp(0.0, 1.0), (fase * 1.6).clamp(0.0, 1.0));
+                if fin > ini {
+                    ui.painter().hline(x0 + largo * ini..=x0 + largo * fin, y, Stroke::new(2.0, crate::tema::con_alfa(marco::ACENTO, a * e3)));
+                }
+            });
+        ctx.request_repaint();
+    }
+}

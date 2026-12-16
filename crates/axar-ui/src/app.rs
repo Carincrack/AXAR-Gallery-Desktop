@@ -405,6 +405,10 @@ pub struct AxarApp {
     /// Posición del scroll del cajón de subida.
     pub(crate) cajon_scroll: f32,
     pub(crate) lateral_abierta: bool,
+    /// Pantalla de bienvenida al abrir: instante de inicio, de salida y si ya terminó.
+    pub(crate) bienvenida_ini: Option<f64>,
+    pub(crate) bienvenida_fin: Option<f64>,
+    pub(crate) bienvenida_hecha: bool,
     /// Pantalla de carga: texto, instante en que empezó y hasta cuándo se enseña «Listo».
     pub(crate) carga_texto: String,
     pub(crate) carga_desde: Option<f64>,
@@ -459,6 +463,9 @@ impl AxarApp {
             acceso_hook: String::new(),
             cajon_scroll: 0.0,
             lateral_abierta: false,
+            bienvenida_ini: None,
+            bienvenida_fin: None,
+            bienvenida_hecha: false,
             carga_texto: String::new(),
             carga_desde: None,
             carga_visible: false,
@@ -962,6 +969,7 @@ impl eframe::App for AxarApp {
             self.pantalla_acceso(ui, pantalla, margen, &acceso);
             self.pintar_avisos(&ctx, pantalla, margen);
             self.pintar_dialogo(&ctx);
+            self.pantalla_bienvenida(&ctx, pantalla);
             self.medicion.fotogramas += 1;
             return;
         }
@@ -1004,6 +1012,7 @@ impl eframe::App for AxarApp {
         self.pintar_dialogo(&ctx);
         self.pintar_edicion(&ctx);
         self.pantalla_carga(&ctx, pantalla);
+        self.pantalla_bienvenida(&ctx, pantalla);
 
         // 6. arrastrar y soltar
         self.archivos_soltados(&ctx);
