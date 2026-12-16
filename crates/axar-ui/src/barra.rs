@@ -73,8 +73,19 @@ impl AxarApp {
                 if ch.pintar(ui, &mut self.anim, Id::unique("actualizar-barra"), rr, marco::TEXTO).clicked() && activo {
                     self.enviar(Orden::ActualizarAhora);
                 }
-                // punto que pita y cambia de color (como el aviso de Discord)
+                // flecha que baja y rebota, a la izquierda del botón (solo si hay versión nueva)
                 let t = ui.input(|i| i.time) as f32;
+                if activo {
+                    let k = (t * 3.0).sin() * 0.5 + 0.5;
+                    let color = marco::ACENTO.lerp_to_gamma(marco::BIEN, k);
+                    let c = pos2(rr.left() - 18.0, base + (t * 5.0).sin() * 3.5);
+                    let st = Stroke::new(2.2, color);
+                    ui.painter().line_segment([pos2(c.x, c.y - 8.0), pos2(c.x, c.y + 6.0)], st);
+                    ui.painter().line_segment([pos2(c.x - 5.5, c.y + 1.0), pos2(c.x, c.y + 7.0)], st);
+                    ui.painter().line_segment([pos2(c.x + 5.5, c.y + 1.0), pos2(c.x, c.y + 7.0)], st);
+                    x -= 30.0;
+                }
+                // punto que pita y cambia de color (como el aviso de Discord)
                 let k = (t * 3.0).sin() * 0.5 + 0.5;
                 let color = marco::ACENTO.lerp_to_gamma(marco::BIEN, k);
                 let centro = pos2(rr.left() + 2.0, rr.top() + 2.0);

@@ -165,7 +165,7 @@ impl Actualizador for ActualizacionSimulada {
 pub const REPOSITORIO: &str = "Carincrack/AXAR-Gallery-Desktop";
 /// Claves PÚBLICAS de confianza (la activa primero; la de reserva se añade al rotar).
 const CLAVES: &[&str] = &[include_str!("../../axar-update/clave-publica.hex")];
-const CADA: Duration = Duration::from_secs(3 * 3600);
+const CADA: Duration = Duration::from_secs(10 * 60);
 
 #[derive(Default)]
 struct Comp {

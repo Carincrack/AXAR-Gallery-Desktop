@@ -1,10 +1,15 @@
-# Al subir una etiqueta vX.Y.Z: compila, crea el instalador, lo firma y publica el Release.
-# Las apps instaladas lo detectan solas (latest.json firmado) y avisan con el botón «Actualizar».
-#   git tag v0.3.0 && git push origin v0.3.0
+# Cada push a main (que cambie código) publica una versión nueva sola: compila, crea el
+# instalador, lo firma y crea el Release. Las apps instaladas la detectan y enseñan el botón
+# «Actualizar» (flecha que baja). La versión es MAYOR.MENOR de Cargo.toml + el número de ejecución.
 name: Publicar versión
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+concurrency:
+  group: publicar
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -12,14 +17,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Versión de la etiqueta
+      - name: Versión
         shell: bash
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          BASE="$(grep -m1 '^version = ' Cargo.toml | sed 's/version = "\(.*\)"/\1/')"
+          IFS=. read -r MA MI _ <<< "$BASE"
+          V="$MA.$MI.${{ github.run_number }}"
           echo "V=$V" >> "$GITHUB_ENV"
           sed -i "0,/^version = \".*\"/s//version = \"$V\"/" Cargo.toml
-          IFS=. read -r MA MI PA <<< "$V"
-          sed -i "s/VER_MAJOR [0-9]*/VER_MAJOR $MA/; s/VER_MINOR [0-9]*/VER_MINOR $MI/; s/VER_PATCH [0-9]*/VER_PATCH $PA/; s/\"[0-9]*\.[0-9]*\.[0-9]*\"/\"$V\"/g" crates/axar-app/axar.rc
+          sed -i "s/VER_MAJOR [0-9]*/VER_MAJOR $MA/; s/VER_MINOR [0-9]*/VER_MINOR $MI/; s/VER_PATCH [0-9]*/VER_PATCH ${{ github.run_number }}/; s/\"[0-9]*\.[0-9]*\.[0-9]*\"/\"$V\"/g" crates/axar-app/axar.rc
       - uses: Swatinem/rust-cache@v2
       - name: Compilar
         run: cargo build --release -p axar-app -p axar-tools
@@ -37,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SETUP="dist/AXAR-Gallery-Desktop-Setup-$V.exe"
-          URL="https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME/AXAR-Gallery-Desktop-Setup-$V.exe"
+          URL="https://github.com/${{ github.repository }}/releases/download/v$V/AXAR-Gallery-Desktop-Setup-$V.exe"
           NOTAS="$(git log -1 --pretty=%s)"
           target/release/axar-tools firmar "$SETUP" "$V" "${{ github.run_number }}" "$URL" "$NOTAS" "$NOTAS" dist
-          gh release create "$GITHUB_REF_NAME" "$SETUP" dist/latest.json dist/latest.json.sig --title "AXAR Gallery Desktop $V" --notes "$NOTAS"
+          gh release create "v$V" "$SETUP" dist/latest.json dist/latest.json.sig --target "$GITHUB_SHA" --title "AXAR Gallery Desktop $V" --notes "$NOTAS"
