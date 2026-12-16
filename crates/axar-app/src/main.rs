@@ -13,7 +13,7 @@
 // el guion se lee mejor paso a paso; `Preparado` se crea una sola vez
 #![allow(clippy::collapsible_match, clippy::large_enum_variant)]
 
-use axar_app::actualizador::{ActualizacionSimulada, Actualizador, SinActualizador};
+use axar_app::actualizador::{ActualizacionSimulada, Actualizador, ActualizadorGithub, SinActualizador};
 use axar_app::args::{self, ModoPedido};
 use axar_app::credenciales::{self, AlmacenWindows, ProveedorCredenciales, SoloEntorno};
 use axar_app::datos::{self, Carpeta, Preferencias, Ventana};
@@ -165,7 +165,7 @@ fn main() -> ExitCode {
             registro.clone(),
         ),
         ModoPedido::PorDefecto => match guardado.obtener() {
-            Ok(c) => Preparado::real(c, info(guardado.nombre()), &identidad, registro.clone()),
+            Ok(c) => Preparado::real(c, info(guardado.nombre()), &identidad, registro.clone(), carpeta.raiz.clone()),
             Err(_) => Preparado::SinAcceso {
                 acceso: AccesoPendiente {
                     formulario: true,
@@ -185,7 +185,7 @@ fn main() -> ExitCode {
                 .obtener()
                 .or_else(|e1| entorno.obtener().map_err(|e2| (e1, e2)))
             {
-                Ok(c) => Preparado::real(c, info(entorno.nombre()), &identidad, registro.clone()),
+                Ok(c) => Preparado::real(c, info(entorno.nombre()), &identidad, registro.clone(), carpeta.raiz.clone()),
                 Err((e1, e2)) => {
                     let mut explicacion = vec!["Para administrar la galería real hace falta el acceso a ImageKit de esta instalación, y no hay ninguno configurado.".to_string()];
                     explicacion.extend(e1.faltan);
@@ -417,6 +417,7 @@ impl Preparado {
         info: InfoApp,
         identidad: &Identidad,
         registro: Option<RegistroArchivo>,
+        datos: std::path::PathBuf,
     ) -> Self {
         if let Some(r) = &registro {
             r.ocultar(&c.clave);
@@ -429,7 +430,7 @@ impl Preparado {
                 identidad: identidad.clone(),
                 config: ConfigGaleria::default(),
                 demo: None,
-                actualizador: Box::new(SinActualizador),
+                actualizador: Box::new(ActualizadorGithub::nuevo(VERSION, datos)),
                 info,
             },
             Err(e) => Preparado::SinAcceso {

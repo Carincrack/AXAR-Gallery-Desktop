@@ -538,3 +538,67 @@ impl AxarApp {
         }
     }
 }
+
+impl AxarApp {
+    /// Pantalla de carga: mientras se sube, cambia u ordena algo, el fondo se atenúa y no se puede
+    /// tocar nada; al terminar enseña «Listo» un instante. Las operaciones muy cortas (< 0,3 s) no
+    /// parpadean. (egui no desenfoca: se usa un velo opaco que da el mismo efecto de «ocupado».)
+    pub(crate) fn pantalla_carga(&mut self, ctx: &egui::Context, pantalla: Rect) {
+        let ahora = ctx.input(|i| i.time);
+        match self.trabajando.clone() {
+            Some(t) => {
+                self.carga_texto = t;
+                self.carga_desde.get_or_insert(ahora);
+                self.listo_hasta = None;
+            }
+            None => {
+                if self.carga_desde.take().is_some() && self.carga_visible {
+                    self.listo_hasta = Some(ahora + 1.0);
+                }
+                self.carga_visible = self.carga_visible && self.listo_hasta.is_some();
+            }
+        }
+        let activa = self.trabajando.is_some() && self.carga_desde.is_some_and(|d| ahora - d > 0.3);
+        let listo = self.listo_hasta.is_some_and(|h| ahora < h);
+        if !activa && !listo {
+            return;
+        }
+        if activa {
+            self.carga_visible = true;
+        }
+        let aparicion = ctx.animate_bool_with_time(Id::new("carga-aparicion"), true, 0.2);
+        let salida = if listo { ((self.listo_hasta.unwrap_or(0.0) - ahora) / 0.35).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        let a = aparicion * salida;
+        egui::Area::new(Id::new("pantalla-carga"))
+            .order(egui::Order::Tooltip)
+            .fixed_pos(pantalla.min)
+            .interactable(true)
+            .show(ctx, |ui| {
+                // bloquea clics y teclas sobre lo de debajo
+                ui.allocate_rect(pantalla, egui::Sense::click_and_drag());
+                let p = ui.painter();
+                p.rect_filled(pantalla, 0.0, crate::tema::con_alfa(marco::MARCO, 0.78 * a));
+                let c = pantalla.center();
+                if activa {
+                    let t = ahora as f32;
+                    for i in 0..12 {
+                        let ang = i as f32 / 12.0 * std::f32::consts::TAU - t * 5.0;
+                        let k = 1.0 - i as f32 / 12.0;
+                        p.circle_filled(pos2(c.x + ang.cos() * 22.0, c.y - 18.0 + ang.sin() * 22.0), 2.0 + 2.5 * k, crate::tema::con_alfa(marco::ACENTO, k * a));
+                    }
+                    ui.ctx().request_repaint();
+                } else {
+                    p.circle_stroke(pos2(c.x, c.y - 18.0), 24.0, Stroke::new(2.5, crate::tema::con_alfa(marco::BIEN, a)));
+                    let (x, y) = (c.x, c.y - 18.0);
+                    p.line_segment([pos2(x - 10.0, y), pos2(x - 3.0, y + 8.0)], Stroke::new(3.0, crate::tema::con_alfa(marco::BIEN, a)));
+                    p.line_segment([pos2(x - 3.0, y + 8.0), pos2(x + 11.0, y - 8.0)], Stroke::new(3.0, crate::tema::con_alfa(marco::BIEN, a)));
+                    ui.ctx().request_repaint();
+                }
+                let texto = if activa { self.carga_texto.clone() } else { "Listo".to_string() };
+                let g = c::componer(ui, &texto, Txt::new(450, 1.1 * medidas::REM, crate::tema::con_alfa(marco::TEXTO, a)), 520.0);
+                let w = g.size().x;
+                ui.painter().galley(pos2(c.x - w * 0.5, c.y + 28.0), g, marco::TEXTO);
+            });
+        ctx.request_repaint();
+    }
+}

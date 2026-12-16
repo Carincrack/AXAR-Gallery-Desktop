@@ -1,0 +1,43 @@
+# Al subir una etiqueta vX.Y.Z: compila, crea el instalador, lo firma y publica el Release.
+# Las apps instaladas lo detectan solas (latest.json firmado) y avisan con el botón «Actualizar».
+#   git tag v0.3.0 && git push origin v0.3.0
+name: Publicar versión
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versión de la etiqueta
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "V=$V" >> "$GITHUB_ENV"
+          sed -i "0,/^version = \".*\"/s//version = \"$V\"/" Cargo.toml
+          IFS=. read -r MA MI PA <<< "$V"
+          sed -i "s/VER_MAJOR [0-9]*/VER_MAJOR $MA/; s/VER_MINOR [0-9]*/VER_MINOR $MI/; s/VER_PATCH [0-9]*/VER_PATCH $PA/; s/\"[0-9]*\.[0-9]*\.[0-9]*\"/\"$V\"/g" crates/axar-app/axar.rc
+      - uses: Swatinem/rust-cache@v2
+      - name: Compilar
+        run: cargo build --release -p axar-app -p axar-tools
+      - name: Instalador
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/axar-gallery-desktop.exe dist/axar-gallery-desktop.exe
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$env:V" "/DExe=$PWD\dist\axar-gallery-desktop.exe" installer/axar.iss
+      - name: Firmar y publicar
+        shell: bash
+        env:
+          AXAR_CLAVE_ACTUALIZADOR: ${{ secrets.AXAR_CLAVE_ACTUALIZADOR }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SETUP="dist/AXAR-Gallery-Desktop-Setup-$V.exe"
+          URL="https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME/AXAR-Gallery-Desktop-Setup-$V.exe"
+          NOTAS="$(git log -1 --pretty=%s)"
+          target/release/axar-tools firmar "$SETUP" "$V" "${{ github.run_number }}" "$URL" "$NOTAS" "$NOTAS" dist
+          gh release create "$GITHUB_REF_NAME" "$SETUP" dist/latest.json dist/latest.json.sig --title "AXAR Gallery Desktop $V" --notes "$NOTAS"

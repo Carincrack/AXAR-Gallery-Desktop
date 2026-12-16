@@ -348,6 +348,7 @@ fn despachar(ctx: Arc<Ctx>, ordenes: Receiver<Orden>, mut actualizador: Box<dyn 
     }
 
     let mut ultimo_registro: Option<(String, String)> = None;
+    let mut ultima_auto = Instant::now();
     loop {
         let espera = if actualizador.en_curso() {
             Duration::from_millis(100)
@@ -375,6 +376,13 @@ fn despachar(ctx: Arc<Ctx>, ordenes: Receiver<Orden>, mut actualizador: Box<dyn 
             }
         }
         reintento_automatico(&ctx, &tx_op);
+        // tiempo real: con la galería real, se vuelve a leer sola cada 15 s
+        if !ctx.demo && ultima_auto.elapsed() >= Duration::from_secs(15) {
+            ultima_auto = Instant::now();
+            if bloquear(&ctx.conexion).cargada {
+                let _ = tx_op.send(Op::Recarga { manual: false });
+            }
+        }
     }
     // la interfaz se cerró: se cancelan las compresiones y se dejan terminar los hilos
     for c in bloquear(&ctx.controles).values() {
@@ -785,24 +793,38 @@ fn operar(ctx: &Ctx, op: Op) {
 }
 
 fn recargar(ctx: &Ctx, manual: bool) {
-    ctx.trabajando(Some("Leyendo la galería…".into()));
+    // las lecturas automáticas (cada pocos segundos) son silenciosas: sin cartel ni registro
+    // salvo que la galería haya cambiado (alguien del equipo publicó algo)
+    let silenciosa = !manual && bloquear(&ctx.conexion).cargada;
+    if !silenciosa {
+        ctx.trabajando(Some("Leyendo la galería…".into()));
+    }
     let r = ctx.galeria.cargar().esperar();
-    ctx.trabajando(None);
+    if !silenciosa {
+        ctx.trabajando(None);
+    }
     match r {
         Ok(m) => {
+            static ULTIMA: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
+            let cambio = ULTIMA.swap(m.revision as u64, std::sync::atomic::Ordering::Relaxed) != m.revision as u64;
             let primera = !bloquear(&ctx.conexion).cargada;
             bloquear(&ctx.conexion).cargada = true;
             ctx.marcar_en_linea();
-            ctx.anotar(
-                Severidad::Info,
-                &format!(
-                    "Galería leída: revisión {}, {} piezas, {} en el equipo.",
-                    m.revision,
-                    m.piezas.len(),
-                    m.equipo.len()
-                ),
-            );
-            ctx.publicar_vista(&m);
+            if !silenciosa || cambio {
+                ctx.anotar(
+                    Severidad::Info,
+                    &format!(
+                        "Galería leída: revisión {}, {} piezas, {} en el equipo.",
+                        m.revision,
+                        m.piezas.len(),
+                        m.equipo.len()
+                    ),
+                );
+                ctx.publicar_vista(&m);
+                if silenciosa && cambio {
+                    ctx.aviso(Gravedad::Info, format!("El equipo publicó cambios · revisión {}.", m.revision), None);
+                }
+            }
             if primera || manual {
                 buscar_sueltos(ctx, false);
             }

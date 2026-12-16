@@ -8,6 +8,9 @@
 //!   ni instalar nada, para ver el componente.
 
 use axar_ui::modelo::EstadoActualizacion;
+use std::collections::VecDeque;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 pub trait Actualizador: Send {
@@ -155,6 +158,167 @@ impl Actualizador for ActualizacionSimulada {
         }
         self.ultimo = Some(fase);
         Some(estado)
+    }
+}
+
+/// Repositorio público donde se publican las versiones (instalador + `latest.json` firmado).
+pub const REPOSITORIO: &str = "Carincrack/AXAR-Gallery-Desktop";
+/// Claves PÚBLICAS de confianza (la activa primero; la de reserva se añade al rotar).
+const CLAVES: &[&str] = &[include_str!("../../axar-update/clave-publica.hex")];
+const CADA: Duration = Duration::from_secs(3 * 3600);
+
+#[derive(Default)]
+struct Comp {
+    salida: VecDeque<EstadoActualizacion>,
+    version: Option<axar_update::Version>,
+    ocupado: bool,
+}
+
+/// Actualizaciones REALES desde los Releases públicos de GitHub (sin tokens): comprueba
+/// `latest.json` + firma Ed25519, descarga el instalador, verifica sha256 y lo lanza en silencio.
+pub struct ActualizadorGithub {
+    instalada: String,
+    datos: PathBuf,
+    comp: Arc<Mutex<Comp>>,
+    proxima: Instant,
+}
+
+fn registrar(t: &str) {
+    if let Some(r) = crate::registro_archivo::global() {
+        r.info(t);
+    }
+}
+
+impl ActualizadorGithub {
+    pub fn nuevo(instalada: &str, datos: PathBuf) -> Self {
+        Self { instalada: instalada.into(), datos, comp: Arc::default(), proxima: Instant::now() }
+    }
+
+    fn secuencia_vista(datos: &std::path::Path) -> u64 {
+        std::fs::read_to_string(datos.join("ultima-secuencia")).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0)
+    }
+
+    fn buscar(&self) {
+        {
+            let mut c = self.comp.lock().unwrap();
+            if c.ocupado {
+                return;
+            }
+            c.ocupado = true;
+        }
+        let (comp, instalada, datos) = (self.comp.clone(), self.instalada.clone(), self.datos.clone());
+        std::thread::spawn(move || {
+            let base = format!("https://github.com/{REPOSITORIO}/releases");
+            let r = (|| -> Result<Option<axar_update::Version>, String> {
+                let json = axar_update::leer_pequeno(&format!("{base}/latest/download/latest.json")).map_err(|e| e.to_string())?;
+                let firma = axar_update::leer_pequeno(&format!("{base}/latest/download/latest.json.sig")).map_err(|e| e.to_string())?;
+                let (Some(json), Some(firma)) = (json, firma) else { return Ok(None) }; // aún no hay versiones
+                let claves: Vec<&str> = CLAVES.iter().map(|c| c.trim()).collect();
+                let v = axar_update::analizar(&json, &String::from_utf8_lossy(&firma), &claves, &format!("{base}/download/")).map_err(|e| e.to_string())?;
+                if axar_update::es_mas_nueva(&v.version, &instalada) && v.sequence > Self::secuencia_vista(&datos) {
+                    Ok(Some(v))
+                } else {
+                    Ok(None)
+                }
+            })();
+            let mut c = comp.lock().unwrap();
+            c.ocupado = false;
+            match r {
+                Ok(Some(v)) => {
+                    registrar(&format!("Actualización disponible: {} → {}.", instalada, v.version));
+                    c.salida.push_back(EstadoActualizacion::Disponible {
+                        instalada: instalada.clone(),
+                        nueva: v.version.clone(),
+                        notas_es: v.notes_es.clone(),
+                        notas_en: v.notes_en.clone(),
+                    });
+                    c.version = Some(v);
+                }
+                Ok(None) => {}
+                Err(e) => registrar(&format!("No se pudo comprobar si hay actualizaciones: {e}")),
+            }
+        });
+    }
+}
+
+impl Actualizador for ActualizadorGithub {
+    fn descripcion(&self) -> String {
+        format!("GitHub Releases de {REPOSITORIO} (firmadas), versión instalada {}", self.instalada)
+    }
+    fn comprobar(&mut self) -> Option<EstadoActualizacion> {
+        self.proxima = Instant::now() + CADA;
+        self.buscar();
+        None
+    }
+    fn actualizar_ahora(&mut self) {
+        let Some(v) = ({
+            let mut c = self.comp.lock().unwrap();
+            if c.ocupado {
+                None
+            } else {
+                c.ocupado = true;
+                c.version.clone()
+            }
+        }) else {
+            return;
+        };
+        let (comp, instalada, datos) = (self.comp.clone(), self.instalada.clone(), self.datos.clone());
+        std::thread::spawn(move || {
+            let empujar = |e: EstadoActualizacion| comp.lock().unwrap().salida.push_back(e);
+            let carpeta = datos.join("actualizaciones");
+            let destino = carpeta.join(format!("AXAR-Gallery-Desktop-Setup-{}.exe", v.version));
+            let r = std::fs::create_dir_all(&carpeta).map_err(|e| e.to_string()).and_then(|_| {
+                let mut ultimo = u64::MAX;
+                axar_update::descargar(&v, &destino, |h, t| {
+                    let pct = h * 100 / t.max(1);
+                    if pct != ultimo {
+                        ultimo = pct;
+                        empujar(EstadoActualizacion::Descargando { nueva: v.version.clone(), hecho: h, total: t });
+                    }
+                })
+                .map_err(|e| e.to_string())
+            });
+            match r {
+                Ok(()) => {
+                    empujar(EstadoActualizacion::Verificando { nueva: v.version.clone() });
+                    empujar(EstadoActualizacion::Instalando { nueva: v.version.clone() });
+                    let _ = std::fs::write(datos.join("ultima-secuencia"), v.sequence.to_string());
+                    registrar(&format!("Instalando la versión {} (la app se reinicia).", v.version));
+                    let lanzado = std::process::Command::new(&destino)
+                        .args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"])
+                        .spawn();
+                    match lanzado {
+                        Ok(_) => {
+                            std::thread::sleep(Duration::from_millis(1500));
+                            std::process::exit(0);
+                        }
+                        Err(e) => {
+                            comp.lock().unwrap().ocupado = false;
+                            empujar(EstadoActualizacion::Fallida { instalada, motivo: format!("no se pudo abrir el instalador ({e})") });
+                        }
+                    }
+                }
+                Err(m) => {
+                    registrar(&format!("Falló la actualización: {m}"));
+                    comp.lock().unwrap().ocupado = false;
+                    empujar(EstadoActualizacion::Fallida { instalada, motivo: m });
+                }
+            }
+        });
+    }
+    fn posponer(&mut self) {}
+    fn en_curso(&self) -> bool {
+        self.comp.lock().unwrap().ocupado
+    }
+    fn avanzar(&mut self) -> Option<EstadoActualizacion> {
+        if Instant::now() >= self.proxima {
+            self.proxima = Instant::now() + CADA;
+            let hay = self.comp.lock().unwrap().version.is_some();
+            if !hay {
+                self.buscar();
+            }
+        }
+        self.comp.lock().unwrap().salida.pop_front()
     }
 }
 

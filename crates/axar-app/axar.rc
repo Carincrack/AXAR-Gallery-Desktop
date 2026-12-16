@@ -1,5 +1,5 @@
 #define VER_MAJOR 0
-#define VER_MINOR 1
+#define VER_MINOR 2
 #define VER_PATCH 0
 1 ICON "../../recursos/icono/axar.ico"
 1 VERSIONINFO
@@ -12,12 +12,12 @@ FILETYPE 0x1
     BLOCK "040a04b0" {
       VALUE "CompanyName", "ARX Studio"
       VALUE "FileDescription", "AXAR Gallery Desktop"
-      VALUE "FileVersion", "0.1.0"
+      VALUE "FileVersion", "0.2.0"
       VALUE "InternalName", "axar-gallery-desktop"
       VALUE "LegalCopyright", "ARX Studio. Todos los derechos reservados."
       VALUE "OriginalFilename", "axar-gallery-desktop.exe"
       VALUE "ProductName", "AXAR Gallery Desktop"
-      VALUE "ProductVersion", "0.1.0"
+      VALUE "ProductVersion", "0.2.0"
     }
   }
   BLOCK "VarFileInfo" { VALUE "Translation", 0x040a, 1200 }

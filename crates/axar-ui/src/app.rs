@@ -399,6 +399,11 @@ pub struct AxarApp {
     pub(crate) acceso_estado: Option<EstadoAcceso>,
     /// Contraseña del archivo de acceso (importar o compartir). Se borra al enviarla.
     pub(crate) acceso_contrasena: String,
+    /// Pantalla de carga: texto, instante en que empezó y hasta cuándo se enseña «Listo».
+    pub(crate) carga_texto: String,
+    pub(crate) carga_desde: Option<f64>,
+    pub(crate) carga_visible: bool,
+    pub(crate) listo_hasta: Option<f64>,
     /// La persona confirmó cerrar con borradores sin publicar.
     pub(crate) cierre_confirmado: bool,
 }
@@ -445,6 +450,10 @@ impl AxarApp {
             acceso_clave: String::new(),
             acceso_estado: None,
             acceso_contrasena: String::new(),
+            carga_texto: String::new(),
+            carga_desde: None,
+            carga_visible: false,
+            listo_hasta: None,
             cierre_confirmado: false,
         }
     }
@@ -982,6 +991,7 @@ impl eframe::App for AxarApp {
         self.pintar_avisos(&ctx, pantalla, margen);
         self.pintar_dialogo(&ctx);
         self.pintar_edicion(&ctx);
+        self.pantalla_carga(&ctx, pantalla);
 
         // 6. arrastrar y soltar
         self.archivos_soltados(&ctx);

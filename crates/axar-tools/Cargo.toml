@@ -6,3 +6,5 @@ publish.workspace = true
 license.workspace = true
 
 [dependencies]
+axar-update = { path = "../axar-update" }
+serde_json = "1"

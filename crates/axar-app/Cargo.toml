@@ -20,6 +20,7 @@ path = "src/lib.rs"
 [dependencies]
 axar-core = { path = "../axar-core" }
 axar-secrets = { path = "../axar-secrets" }
+axar-update = { path = "../axar-update" }
 rfd = "0.18"
 axar-imaging = { path = "../axar-imaging" }
 # `testkit` = ImageKit FALSO: es el MODO DEMO de la app (equivale a `npm run demo` del panel Node).

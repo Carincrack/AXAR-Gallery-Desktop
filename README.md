@@ -1,10 +1,9 @@
 # AXAR Gallery Desktop
 
-Aplicación de escritorio nativa (Windows) en Rust para administrar la galería de AXAR (ARX Studio) sobre ImageKit.
-Estado: en construcción. Léase `docs/ARQUITECTURA.md` (arquitectura y plan) y `docs/PARIDAD.md` (qué debe igualar al panel Node).
+App de escritorio (Rust) para administrar la galería de AXAR. Uso interno del equipo.
 
-Compilar (Windows, con las herramientas de F:\BuildTools):
-
-    cmd /c "F:\BuildTools\VC\Auxiliary\Build\vcvars64.bat && cargo build --release"
-
-Todo lo generado va a F: (CARGO_TARGET_DIR); C: no tiene espacio.
+- **Instalar:** descarga `AXAR-Gallery-Desktop-Setup-X.Y.Z.exe` de la última [Release](../../releases/latest).
+- **Actualizar:** la app avisa sola con un botón «Actualizar» que pita arriba a la derecha.
+- **Publicar una versión nueva:** `git tag v0.3.0 && git push origin v0.3.0` (el flujo de GitHub compila, firma y publica).
+- Requiere el secreto `AXAR_CLAVE_ACTUALIZADOR` en Settings → Secrets → Actions.
+- Compilar local: `cargo build --release -p axar-app`.

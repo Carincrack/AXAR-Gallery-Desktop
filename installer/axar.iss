@@ -59,6 +59,8 @@ Name: "{autodesktop}\AXAR Gallery Desktop"; Filename: "{app}\axar-gallery-deskto
 
 [Run]
 Filename: "{app}\axar-gallery-desktop.exe"; Description: "Abrir AXAR Gallery Desktop"; Flags: nowait postinstall skipifsilent
+; actualización automática (silenciosa): la app se vuelve a abrir sola
+Filename: "{app}\axar-gallery-desktop.exe"; Flags: nowait; Check: WizardSilent
 
 [Code]
 // Al desinstalar: los datos de la app y el acceso guardado se CONSERVAN salvo que se pida lo

@@ -89,6 +89,35 @@ impl AxarApp {
         {
             self.dialogo = Some(Dialogo::Registro);
         }
+        if let Some(est) = &self.actualizacion {
+            use crate::modelo::EstadoActualizacion as E;
+            let (texto, activo) = match est {
+                E::Disponible { nueva, .. } => (format!("Actualizar a {nueva}"), true),
+                E::Descargando { hecho, total, .. } => (format!("Descargando {}%", hecho * 100 / (*total).max(1)), false),
+                E::Verificando { .. } => ("Verificando…".to_string(), false),
+                E::Instalando { .. } => ("Instalando…".to_string(), false),
+                _ => (String::new(), false),
+            };
+            if !texto.is_empty() {
+                let ch = Chip::new(texto, Estilo::Boton, Tam::Pequeno)
+                    .habilitado(activo)
+                    .etiqueta("Hay una versión nueva: descargar e instalar ahora");
+                let tam = ch.tamano(ui);
+                x -= tam.x + 10.0;
+                let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
+                if ch.pintar(ui, &mut self.anim, Id::unique("actualizar-barra"), rr, marco::TEXTO).clicked() && activo {
+                    self.enviar(Orden::ActualizarAhora);
+                }
+                // punto que pita y cambia de color (como el aviso de Discord)
+                let t = ui.input(|i| i.time) as f32;
+                let k = (t * 3.0).sin() * 0.5 + 0.5;
+                let color = marco::ACENTO.lerp_to_gamma(marco::BIEN, k);
+                let centro = pos2(rr.left() + 2.0, rr.top() + 2.0);
+                ui.painter().circle_filled(centro, 4.0 + 3.0 * k, crate::tema::con_alfa(color, 0.35));
+                ui.painter().circle_filled(centro, 4.0, color);
+                ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
+            }
+        }
         if !self.demo && self.acceso.is_none() {
             let ch = Chip::new("Compartir acceso", Estilo::Chip, Tam::Pequeno).etiqueta(
                 "Crear un archivo de acceso cifrado para que otra persona del equipo se conecte",
