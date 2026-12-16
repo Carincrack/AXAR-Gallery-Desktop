@@ -15,6 +15,7 @@
 pub mod actualizador;
 pub mod args;
 pub mod credenciales;
+pub mod despliegue;
 pub mod datos;
 pub mod demo;
 pub mod diagnostico;

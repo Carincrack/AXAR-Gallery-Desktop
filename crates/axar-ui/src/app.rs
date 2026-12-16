@@ -150,6 +150,8 @@ pub enum Dialogo {
     Registro,
     /// «Compartir acceso»: elegir la contraseña del archivo de acceso.
     CompartirAcceso,
+    /// «Web automática»: pegar el Deploy Hook de Vercel.
+    WebAutomatica,
     /// Se pidió cerrar la ventana con borradores sin publicar.
     Salir {
         pendientes: usize,
@@ -399,6 +401,7 @@ pub struct AxarApp {
     pub(crate) acceso_estado: Option<EstadoAcceso>,
     /// Contraseña del archivo de acceso (importar o compartir). Se borra al enviarla.
     pub(crate) acceso_contrasena: String,
+    pub(crate) acceso_hook: String,
     /// Pantalla de carga: texto, instante en que empezó y hasta cuándo se enseña «Listo».
     pub(crate) carga_texto: String,
     pub(crate) carga_desde: Option<f64>,
@@ -450,6 +453,7 @@ impl AxarApp {
             acceso_clave: String::new(),
             acceso_estado: None,
             acceso_contrasena: String::new(),
+            acceso_hook: String::new(),
             carga_texto: String::new(),
             carga_desde: None,
             carga_visible: false,

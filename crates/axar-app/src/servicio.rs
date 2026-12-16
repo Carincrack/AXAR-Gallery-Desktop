@@ -125,6 +125,9 @@ struct Ctx {
     conexion: Mutex<EstadoConexionInterno>,
     reintentos: Vec<Duration>,
     siguiente: Mutex<u64>,
+    /// Deploy Hook de Vercel (solo galería real; secreto).
+    hook: Mutex<Option<axar_core::Secreto>>,
+    ultimo_hook: Mutex<u64>,
 }
 
 fn bloquear<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -283,6 +286,8 @@ impl Servicio {
                 a.reintentos
             },
             siguiente: Mutex::new(1),
+            hook: Mutex::new(if a.demo { None } else { crate::credenciales::AlmacenWindows::leer_hook() }),
+            ultimo_hook: Mutex::new(0),
         });
         let actualizador = a.actualizador;
         let ordenes = con.ordenes;
@@ -538,6 +543,19 @@ fn atender(
                 Err(m) => ctx.aviso(Gravedad::Error, m, None),
             }
         }
+        Orden::GuardarHook { hook } => {
+            let url = hook.contenido().trim().to_string();
+            let r = if url.is_empty() { Ok(()) } else { crate::despliegue::validar(&url) }
+                .and_then(|_| crate::credenciales::AlmacenWindows::guardar_hook(&url));
+            match r {
+                Ok(()) => {
+                    *bloquear(&ctx.hook) = (!url.is_empty()).then(|| axar_core::Secreto::from(url.as_str()));
+                    ctx.anotar(Severidad::Info, "Actualización automática de la web: configurada.");
+                    ctx.aviso(Gravedad::Bien, if url.is_empty() { "Actualización automática de la web desactivada." } else { "Listo: desde ahora la web se actualiza sola al publicar." }, None);
+                }
+                Err(m) => ctx.aviso(Gravedad::Error, m, None),
+            }
+        }
         Orden::ActualizarAhora => {
             ctx.anotar(
                 Severidad::Info,
@@ -710,7 +728,37 @@ fn comprimir(ctx: &Arc<Ctx>, t: Compresion) {
 
 // ------------------------------------------------------------------------- operaciones
 
+/// Tras un cambio confirmado en ImageKit, pide a Vercel que reconstruya la web.
 fn operar(ctx: &Ctx, op: Op) {
+    let escritura = !matches!(op, Op::Recarga { .. });
+    let antes = ctx.revision();
+    operar_interno(ctx, op);
+    let (Some(a), Some(d)) = (antes, ctx.revision()) else { return };
+    if !escritura || d <= a || ctx.demo {
+        return;
+    }
+    let Some(url) = bloquear(&ctx.hook).as_ref().map(|s| s.exponer().to_string()) else { return };
+    {
+        let mut u = bloquear(&ctx.ultimo_hook);
+        if *u >= d {
+            return;
+        }
+        *u = d;
+    }
+    match crate::despliegue::lanzar(&url) {
+        Ok(()) => {
+            ctx.anotar(Severidad::Info, &format!("Vercel aceptó el build de la revisión {d}."));
+            ctx.aviso(Gravedad::Info, "Publicado. La web pública se está actualizando (tarda un minuto o dos).", None);
+        }
+        Err(m) => {
+            *bloquear(&ctx.ultimo_hook) = 0;
+            ctx.anotar(Severidad::Aviso, &format!("Vercel no aceptó el build: {m}."));
+            ctx.aviso(Gravedad::Error, format!("El contenido SÍ se publicó en ImageKit, pero la web pública todavía no se actualizó: {m}. Se reintentará con la próxima publicación."), None);
+        }
+    }
+}
+
+fn operar_interno(ctx: &Ctx, op: Op) {
     match op {
         Op::Recarga { manual } => recargar(ctx, manual),
         Op::Orden(o) => {
@@ -1225,9 +1273,9 @@ pub fn sin_acceso(
             enviar(Evento::Acceso(Some(acceso)));
             for o in con.ordenes {
                 match &o {
-                    Orden::GuardarAcceso { endpoint, clave } => {
+                    Orden::GuardarAcceso { endpoint, clave, hook } => {
                         enviar(Evento::EstadoAcceso(Some(EstadoAcceso::Comprobando)));
-                        match comprobar_y_guardar_acceso(endpoint, clave.contenido()) {
+                        match comprobar_y_guardar_acceso(endpoint, clave.contenido(), hook.contenido()) {
                             Ok(()) => {
                                 if let Some(r) = &registro {
                                     r.info("Acceso a ImageKit comprobado y guardado en el Administrador de credenciales de Windows.");
@@ -1289,7 +1337,10 @@ pub fn sin_acceso(
 
 /// Prueba el acceso con una petición real (listar una carpeta) y, si ImageKit lo acepta, lo
 /// guarda en el Administrador de credenciales de Windows. Los textos nunca llevan la clave.
-fn comprobar_y_guardar_acceso(endpoint: &str, clave: &str) -> Result<(), String> {
+fn comprobar_y_guardar_acceso(endpoint: &str, clave: &str, hook: &str) -> Result<(), String> {
+    if !hook.trim().is_empty() {
+        crate::despliegue::validar(hook)?;
+    }
     use axar_core::Secreto;
     use axar_imagekit::Almacen;
     let endpoint = endpoint.trim();
@@ -1311,7 +1362,11 @@ fn comprobar_y_guardar_acceso(endpoint: &str, clave: &str) -> Result<(), String>
             return Err(format!("ImageKit respondió con un error ({}). Inténtalo de nuevo.", e.estado));
         }
     }
-    crate::credenciales::AlmacenWindows::guardar(endpoint, &Secreto::from(clave.trim()))
+    crate::credenciales::AlmacenWindows::guardar(endpoint, &Secreto::from(clave.trim()))?;
+    if !hook.trim().is_empty() {
+        crate::credenciales::AlmacenWindows::guardar_hook(hook)?;
+    }
+    Ok(())
 }
 
 /// Abre otra copia de la app (conservando `--datos`) y cierra esta.
@@ -1352,7 +1407,7 @@ fn acceso_actual() -> Option<crate::credenciales::Credenciales> {
 /// Pide dónde guardar y crea el archivo de acceso cifrado. `Ok(None)` = la persona canceló.
 fn exportar_acceso(contrasena: &str) -> Result<Option<String>, String> {
     let c = acceso_actual().ok_or("Esta instalación no tiene un acceso guardado que compartir.")?;
-    let acceso = axar_secrets::Acceso { endpoint: c.url_endpoint.clone(), clave: c.clave.exponer().to_string() };
+    let acceso = axar_secrets::Acceso { endpoint: c.url_endpoint.clone(), clave: c.clave.exponer().to_string(), hook: crate::credenciales::AlmacenWindows::leer_hook().map(|h| h.exponer().to_string()).unwrap_or_default() };
     let bytes = axar_secrets::crear(&acceso, contrasena, axar_secrets::Coste::FUERTE).map_err(|e| e.to_string())?;
     drop(acceso);
     let Some(ruta) = rfd::FileDialog::new()
@@ -1382,6 +1437,6 @@ fn importar_acceso(contrasena: &str) -> Result<Option<()>, String> {
         return Err("Ese archivo es demasiado grande para ser un archivo de acceso.".into());
     }
     let acceso = axar_secrets::abrir(&bytes, contrasena).map_err(|e| e.to_string())?;
-    comprobar_y_guardar_acceso(&acceso.endpoint, &acceso.clave)?;
+    comprobar_y_guardar_acceso(&acceso.endpoint, &acceso.clave, &acceso.hook)?;
     Ok(Some(()))
 }

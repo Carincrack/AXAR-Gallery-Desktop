@@ -371,9 +371,10 @@ impl AxarApp {
         let mut confirmar = None;
         let mut salir = false;
         let mut exportar = false;
+        let mut guardar_hook = false;
         let mut diagnostico = false;
         let ancho = match d {
-            Dialogo::Confirmar { .. } | Dialogo::Salir { .. } | Dialogo::CompartirAcceso => 560.0f32,
+            Dialogo::Confirmar { .. } | Dialogo::Salir { .. } | Dialogo::CompartirAcceso | Dialogo::WebAutomatica => 560.0f32,
             Dialogo::Registro => 760.0,
         }
         .min(pantalla.width() - 32.0);
@@ -388,6 +389,7 @@ impl AxarApp {
                 Dialogo::Registro => T::RegistroTitulo.en(es),
                 Dialogo::Salir { .. } => "¿Cerrar con borradores sin publicar?",
                 Dialogo::CompartirAcceso => "Compartir acceso con tu equipo",
+                Dialogo::WebAutomatica => "Actualizar la web al publicar",
             };
             let r = c::texto(ui, pos2(x, y), titulo, Txt::new(450, 1.3 * medidas::REM, marco::TEXTO).lh(1.3), w);
             y = r.bottom() + 12.0;
@@ -478,6 +480,25 @@ impl AxarApp {
                     }
                     y += ts.y;
                 }
+                Dialogo::WebAutomatica => {
+                    let r = c::texto(ui, pos2(x, y), "La web (Astro en Vercel) solo cambia cuando se vuelve a compilar. Pega aquí el Deploy Hook de Vercel (Proyecto → Settings → Git → Deploy Hooks) y la web se actualizará sola cada vez que publiques. Déjalo vacío para desactivarlo. Se guarda cifrado en Windows.", Txt::new(tipografia::NORMAL, 0.95 * medidas::REM, marco::SUAVE).lh(1.5), w);
+                    y = r.bottom() + 16.0;
+                    let rc = Rect::from_min_size(pos2(x, y), vec2(w, 38.0));
+                    c::campo_oculto(ui, Id::unique("hook-web"), rc, &mut self.acceso_hook, "https://api.vercel.com/v1/integrations/deploy/…", "Deploy Hook de Vercel", 0.95 * medidas::REM);
+                    y += 38.0 + 20.0;
+                    let ok = Chip::new("Guardar", Estilo::Boton, Tam::Normal);
+                    let no = Chip::new(T::Cancelar.en(es), Estilo::Chip, Tam::Normal);
+                    let (ts, tn) = (ok.tamano(ui), no.tamano(ui));
+                    let rs = Rect::from_min_size(pos2(x + w - ts.x, y), ts);
+                    let rn = Rect::from_min_size(pos2(rs.left() - 6.0 - tn.x, y), tn);
+                    if no.pintar(ui, &mut self.anim, Id::unique("dlg-hook-no"), rn, marco::TEXTO).clicked() {
+                        cerrar = true;
+                    }
+                    if ok.pintar(ui, &mut self.anim, Id::unique("dlg-hook-si"), rs, marco::TEXTO).clicked() {
+                        guardar_hook = true;
+                    }
+                    y += ts.y;
+                }
                 Dialogo::Salir { pendientes } => {
                     let texto = if *pendientes == 1 {
                         "Queda 1 imagen sin publicar. Los borradores solo viven mientras la aplicación está abierta: si cierras ahora, se pierde.".to_owned()
@@ -525,8 +546,14 @@ impl AxarApp {
             self.enviar(Orden::ExportarAcceso { contrasena: crate::modelo::Reservado::nuevo(contrasena) });
             cerrar = true;
         }
-        if cerrar && matches!(self.dialogo, Some(Dialogo::CompartirAcceso)) {
+        if guardar_hook {
+            let hook = std::mem::take(&mut self.acceso_hook);
+            self.enviar(Orden::GuardarHook { hook: crate::modelo::Reservado::nuevo(hook) });
+            cerrar = true;
+        }
+        if cerrar && matches!(self.dialogo, Some(Dialogo::CompartirAcceso | Dialogo::WebAutomatica)) {
             zeroize::Zeroize::zeroize(&mut self.acceso_contrasena);
+            zeroize::Zeroize::zeroize(&mut self.acceso_hook);
         }
         if salir {
             self.cierre_confirmado = true;

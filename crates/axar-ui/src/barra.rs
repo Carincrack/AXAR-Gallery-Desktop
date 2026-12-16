@@ -119,6 +119,16 @@ impl AxarApp {
             }
         }
         if !self.demo && self.acceso.is_none() {
+            let ch = Chip::new("Web automática", Estilo::Chip, Tam::Pequeno)
+                .etiqueta("Configurar la actualización automática de la web al publicar");
+            let tam = ch.tamano(ui);
+            x -= tam.x + 6.0;
+            let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
+            if ch.pintar(ui, &mut self.anim, Id::unique("web-auto"), rr, marco::TEXTO).clicked() {
+                self.dialogo = Some(Dialogo::WebAutomatica);
+            }
+        }
+        if !self.demo && self.acceso.is_none() {
             let ch = Chip::new("Compartir acceso", Estilo::Chip, Tam::Pequeno).etiqueta(
                 "Crear un archivo de acceso cifrado para que otra persona del equipo se conecte",
             );

@@ -288,6 +288,12 @@ pub enum Orden {
     GuardarAcceso {
         endpoint: String,
         clave: Reservado,
+        /// Deploy Hook de Vercel (vacío = sin actualización automática de la web).
+        hook: Reservado,
+    },
+    /// Guarda (o borra, si va vacío) el Deploy Hook de Vercel.
+    GuardarHook {
+        hook: Reservado,
     },
     /// Desde «Configurar acceso»: reinicia la app en modo demo (ImageKit falso).
     UsarDemo,

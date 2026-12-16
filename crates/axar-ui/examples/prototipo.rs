@@ -469,6 +469,7 @@ impl Simulador {
             | Orden::Editar { .. }
             | Orden::BuscarSueltos
             | Orden::GuardarAcceso { .. }
+            | Orden::GuardarHook { .. }
             | Orden::UsarDemo
             | Orden::ExportarAcceso { .. }
             | Orden::ImportarAcceso { .. }

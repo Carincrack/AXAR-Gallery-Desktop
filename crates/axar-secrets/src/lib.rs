@@ -64,11 +64,15 @@ impl std::error::Error for ErrorPaquete {}
 pub struct Acceso {
     pub endpoint: String,
     pub clave: String,
+    /// Deploy Hook de Vercel (opcional; paquetes antiguos no lo traen).
+    #[serde(default)]
+    pub hook: String,
 }
 
 impl Drop for Acceso {
     fn drop(&mut self) {
         self.clave.zeroize();
+        self.hook.zeroize();
     }
 }
 
@@ -144,7 +148,7 @@ mod pruebas {
     use super::*;
 
     fn ejemplo() -> Acceso {
-        Acceso { endpoint: "https://ik.imagekit.io/cuenta_de_prueba".into(), clave: "private_NO_REAL_clave_de_prueba".into() }
+        Acceso { endpoint: "https://ik.imagekit.io/cuenta_de_prueba".into(), clave: "private_NO_REAL_clave_de_prueba".into(), hook: "https://api.vercel.com/v1/integrations/deploy/prj_NO_REAL/hook_de_prueba".into() }
     }
 
     #[test]
@@ -153,6 +157,7 @@ mod pruebas {
         let a = abrir(&p, "contraseña-de-un-uso").unwrap();
         assert_eq!(a.endpoint, "https://ik.imagekit.io/cuenta_de_prueba");
         assert_eq!(a.clave, "private_NO_REAL_clave_de_prueba");
+        assert!(a.hook.contains("hook_de_prueba"));
     }
 
     #[test]
@@ -161,6 +166,7 @@ mod pruebas {
         let s = String::from_utf8_lossy(&p);
         assert!(!s.contains("private_NO_REAL"));
         assert!(!s.contains("ik.imagekit.io"));
+        assert!(!s.contains("vercel"));
     }
 
     #[test]

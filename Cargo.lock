@@ -601,7 +601,7 @@ dependencies = [
 
 [[package]]
 name = "axar-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axar-core",
  "axar-imagekit",
@@ -621,7 +621,7 @@ dependencies = [
 
 [[package]]
 name = "axar-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "getrandom 0.3.4",
  "serde",
@@ -632,7 +632,7 @@ dependencies = [
 
 [[package]]
 name = "axar-imagekit"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axar-core",
  "axar-imagekit",
@@ -645,7 +645,7 @@ dependencies = [
 
 [[package]]
 name = "axar-imaging"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "avif-decode",
  "fast_image_resize",
@@ -661,7 +661,7 @@ dependencies = [
 
 [[package]]
 name = "axar-secrets"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -672,7 +672,7 @@ dependencies = [
 
 [[package]]
 name = "axar-sync"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axar-core",
  "axar-imagekit",
@@ -682,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "axar-tools"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axar-update",
  "serde_json",
@@ -690,7 +690,7 @@ dependencies = [
 
 [[package]]
 name = "axar-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "image",
@@ -702,7 +702,7 @@ dependencies = [
 
 [[package]]
 name = "axar-update"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ed25519-dalek",
  "rand_core 0.6.4",

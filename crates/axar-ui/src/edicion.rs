@@ -225,6 +225,11 @@ impl AxarApp {
             letra,
         );
         y += alto + 14.0;
+        let h = c::rotulo_campo(ui, pos2(x, y), "Deploy Hook de Vercel (opcional: actualiza la web al publicar)", false);
+        y += h + 4.0;
+        let r = Rect::from_min_size(pos2(x, y), vec2(ancho, alto));
+        c::campo_oculto(ui, Id::new("acceso-hook"), r, &mut self.acceso_hook, "https://api.vercel.com/v1/integrations/deploy/…", "Deploy Hook de Vercel", letra);
+        y += alto + 14.0;
         if let Some(EstadoAcceso::Fallo(m)) = &self.acceso_estado {
             let r = c::texto(
                 ui,
@@ -284,9 +289,11 @@ impl AxarApp {
                     .remove::<egui::text_edit::TextEditState>(Id::new("acceso-clave"))
             });
             self.acceso_estado = Some(EstadoAcceso::Comprobando);
+            let hook = std::mem::take(&mut self.acceso_hook);
             self.enviar(Orden::GuardarAcceso {
                 endpoint,
                 clave: Reservado::nuevo(clave),
+                hook: Reservado::nuevo(hook),
             });
         }
         if usar_demo {

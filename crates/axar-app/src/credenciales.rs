@@ -35,6 +35,8 @@ pub trait ProveedorCredenciales: Send {
 
 /// Nombre con el que se guarda el acceso en el Administrador de credenciales de Windows.
 pub const OBJETIVO_WINDOWS: &str = "AXAR Gallery Desktop/ImageKit";
+/// Deploy Hook de Vercel (opcional): hace que la web se reconstruya al publicar.
+pub const OBJETIVO_HOOK: &str = "AXAR Gallery Desktop/VercelHook";
 
 /// Administrador de credenciales de Windows (cifrado con la cuenta de Windows de la persona,
 /// DPAPI). Guarda la dirección (como «usuario») y la clave privada (como «contraseña»).
@@ -54,8 +56,8 @@ mod wincred {
         s.encode_utf16().chain(std::iter::once(0)).collect()
     }
 
-    pub fn guardar(endpoint: &str, clave: &str) -> Result<(), String> {
-        let mut objetivo = ancho(OBJETIVO_WINDOWS);
+    pub fn guardar(objetivo: &str, endpoint: &str, clave: &str) -> Result<(), String> {
+        let mut objetivo = ancho(objetivo);
         let mut usuario = ancho(endpoint);
         let mut blob: Vec<u8> = clave.as_bytes().to_vec();
         let cred = CREDENTIALW {
@@ -73,8 +75,8 @@ mod wincred {
         r.map_err(|e| format!("Windows no pudo guardar el acceso (código {:#x}).", e.code().0))
     }
 
-    pub fn leer() -> Option<(String, Secreto)> {
-        let objetivo = ancho(OBJETIVO_WINDOWS);
+    pub fn leer(objetivo: &str) -> Option<(String, Secreto)> {
+        let objetivo = ancho(objetivo);
         let mut p: *mut CREDENTIALW = std::ptr::null_mut();
         // SAFETY: `p` solo se usa si la llamada tiene éxito y se libera con CredFree.
         unsafe {
@@ -92,8 +94,8 @@ mod wincred {
         }
     }
 
-    pub fn borrar() -> bool {
-        let objetivo = ancho(OBJETIVO_WINDOWS);
+    pub fn borrar(objetivo: &str) -> bool {
+        let objetivo = ancho(objetivo);
         // SAFETY: cadena terminada en cero, viva durante la llamada.
         unsafe { CredDeleteW(PCWSTR(objetivo.as_ptr()), CRED_TYPE_GENERIC, None).is_ok() }
     }
@@ -104,7 +106,7 @@ impl AlmacenWindows {
     pub fn guardar(endpoint: &str, clave: &Secreto) -> Result<(), String> {
         #[cfg(windows)]
         {
-            wincred::guardar(endpoint, clave.exponer())
+            wincred::guardar(OBJETIVO_WINDOWS, endpoint, clave.exponer())
         }
         #[cfg(not(windows))]
         {
@@ -112,11 +114,37 @@ impl AlmacenWindows {
             Err("Solo disponible en Windows.".into())
         }
     }
+    /// Guarda (o con texto vacío, borra) el Deploy Hook de Vercel.
+    pub fn guardar_hook(url: &str) -> Result<(), String> {
+        #[cfg(windows)]
+        {
+            if url.trim().is_empty() {
+                wincred::borrar(OBJETIVO_HOOK);
+                return Ok(());
+            }
+            wincred::guardar(OBJETIVO_HOOK, "vercel", url.trim())
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = url;
+            Err("Solo disponible en Windows.".into())
+        }
+    }
+    pub fn leer_hook() -> Option<Secreto> {
+        #[cfg(windows)]
+        {
+            wincred::leer(OBJETIVO_HOOK).map(|(_, c)| c).filter(|c| !c.esta_vacio())
+        }
+        #[cfg(not(windows))]
+        {
+            None
+        }
+    }
     /// Olvida el acceso guardado.
     pub fn borrar() -> bool {
         #[cfg(windows)]
         {
-            wincred::borrar()
+            wincred::borrar(OBJETIVO_WINDOWS)
         }
         #[cfg(not(windows))]
         {
@@ -131,7 +159,7 @@ impl ProveedorCredenciales for AlmacenWindows {
     }
     fn obtener(&self) -> Result<Credenciales, SinCredenciales> {
         #[cfg(windows)]
-        if let Some((url_endpoint, clave)) = wincred::leer() {
+        if let Some((url_endpoint, clave)) = wincred::leer(OBJETIVO_WINDOWS) {
             if !url_endpoint.is_empty() && !clave.esta_vacio() {
                 return Ok(Credenciales { url_endpoint, clave });
             }
