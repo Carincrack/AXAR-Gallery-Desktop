@@ -118,10 +118,21 @@ impl AxarApp {
                 .id_salt("cajon-cuerpo"),
         );
         hijo.set_clip_rect(cuerpo);
-        egui::ScrollArea::vertical()
+        // La rueda y los gestos del panel táctil se aplican a mano sobre el cajón: así se puede
+        // bajar siempre hasta el texto en inglés, aunque haya varias imágenes en la cola.
+        let dy = if ui.input(|i| i.pointer.hover_pos()).is_some_and(|p| cuerpo.contains(p)) {
+            ui.input(|i| i.smooth_scroll_delta.y)
+        } else {
+            0.0
+        };
+        let mut area = egui::ScrollArea::vertical()
             .id_salt("scroll-cajon")
             .auto_shrink([false, false])
-            .show(&mut hijo, |ui| {
+            .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible);
+        if dy != 0.0 {
+            area = area.vertical_scroll_offset((self.cajon_scroll - dy).max(0.0));
+        }
+        let salida = area.show(&mut hijo, |ui| {
                 let mut y = ui.max_rect().top() + 16.0;
                 // zona de soltar
                 let hay = !self.borradores.is_empty();
@@ -205,9 +216,10 @@ impl AxarApp {
                 for id in ids {
                     y = self.tarjeta_borrador(ui, id, pos2(x, y), ancho) + 14.0;
                 }
-                let usado = y - ui.max_rect().top() + 16.0;
+                let usado = y - ui.max_rect().top() + 48.0;
                 ui.allocate_space(vec2(ui.available_width(), usado));
             });
+        self.cajon_scroll = salida.state.offset().y;
     }
 
     pub(crate) fn publicar(&mut self, id: u64) {

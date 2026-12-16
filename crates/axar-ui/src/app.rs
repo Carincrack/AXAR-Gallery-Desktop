@@ -402,6 +402,9 @@ pub struct AxarApp {
     /// Contraseña del archivo de acceso (importar o compartir). Se borra al enviarla.
     pub(crate) acceso_contrasena: String,
     pub(crate) acceso_hook: String,
+    /// Posición del scroll del cajón de subida.
+    pub(crate) cajon_scroll: f32,
+    pub(crate) lateral_abierta: bool,
     /// Pantalla de carga: texto, instante en que empezó y hasta cuándo se enseña «Listo».
     pub(crate) carga_texto: String,
     pub(crate) carga_desde: Option<f64>,
@@ -454,6 +457,8 @@ impl AxarApp {
             acceso_estado: None,
             acceso_contrasena: String::new(),
             acceso_hook: String::new(),
+            cajon_scroll: 0.0,
+            lateral_abierta: false,
             carga_texto: String::new(),
             carga_desde: None,
             carga_visible: false,
@@ -965,6 +970,8 @@ impl eframe::App for AxarApp {
         let alto_barra = self.barra(ui, pantalla, margen);
 
         // 3. cuerpo (se estrecha al abrir el cajón, con transición de 0,25 s)
+        // la columna de iconos de la izquierda (sidebar) reserva su sitio: el cuerpo y el cajón no la pisan
+        let util = Rect::from_min_max(pos2(pantalla.left() + crate::lateral::RIEL, pantalla.top()), pantalla.max);
         let estrecho = pantalla.width() < 900.0;
         let abierto = self.anim.valor(
             Id::unique("cajon"),
@@ -972,25 +979,26 @@ impl eframe::App for AxarApp {
             tiempos::CAJON,
         );
         let ancho_cajon = if estrecho {
-            pantalla.width()
+            util.width()
         } else {
-            medidas::ANCHO_CAJON.min(pantalla.width())
+            medidas::ANCHO_CAJON.min(util.width())
         };
         let hueco_cajon = if estrecho { 0.0 } else { ancho_cajon * abierto };
         let cuerpo = Rect::from_min_max(
-            pos2(pantalla.left(), pantalla.top() + alto_barra),
-            pantalla.right_bottom(),
+            pos2(util.left(), pantalla.top() + alto_barra),
+            util.right_bottom(),
         );
         self.cuerpo(ui, cuerpo, margen, hueco_cajon);
 
         // 4. cajón
         if abierto > 0.001 {
-            let x = pantalla.right() - ancho_cajon * abierto;
+            let x = util.right() - ancho_cajon * abierto;
             let r = Rect::from_min_size(pos2(x, cuerpo.top()), vec2(ancho_cajon, cuerpo.height()));
             self.cajon(ui, r);
         }
 
         // 5. capas flotantes
+        self.barra_lateral(&ctx, pantalla, alto_barra);
         self.aviso_actualizacion(&ctx, pantalla, alto_barra, margen);
         self.pintar_avisos(&ctx, pantalla, margen);
         self.pintar_dialogo(&ctx);

@@ -26,6 +26,7 @@ mod barra;
 mod cajon;
 pub mod componentes;
 mod edicion;
+pub(crate) mod lateral;
 pub mod geometria;
 pub mod i18n;
 pub mod modelo;

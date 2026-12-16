@@ -53,42 +53,7 @@ impl AxarApp {
         }
 
         // derecha: sello, revisión, Registro, Recargar (de derecha a izquierda)
-        let errores = self.errores_registro();
-        let texto_registro = match errores {
-            0 => T::Registro.en(es).to_owned(),
-            1 => T::RegistroErrores.con(es, &[("n", "1")]),
-            n => T::RegistroErroresVarios.con(es, &[("n", &n.to_string())]),
-        };
-        let mut x = r.right() - margen;
-        let recargar = Chip::new(T::Recargar.en(es), Estilo::Chip, Tam::Pequeno);
-        let tam = recargar.tamano(ui);
-        x -= tam.x;
-        let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
-        if recargar
-            .pintar(ui, &mut self.anim, Id::unique("recargar"), rr, marco::TEXTO)
-            .clicked()
-        {
-            self.enviar(Orden::Recargar);
-        }
-        let reg = Chip::new(
-            &texto_registro,
-            if errores > 0 {
-                Estilo::Alarma
-            } else {
-                Estilo::Chip
-            },
-            Tam::Pequeno,
-        )
-        .etiqueta(format!("{texto_registro}: abrir el registro de la sesión"));
-        let tam = reg.tamano(ui);
-        x -= tam.x + 6.0;
-        let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
-        if reg
-            .pintar(ui, &mut self.anim, Id::unique("registro"), rr, marco::TEXTO)
-            .clicked()
-        {
-            self.dialogo = Some(Dialogo::Registro);
-        }
+        let mut x = r.right() - margen + 6.0;
         if let Some(est) = &self.actualizacion {
             use crate::modelo::EstadoActualizacion as E;
             let (texto, activo) = match est {
@@ -116,30 +81,6 @@ impl AxarApp {
                 ui.painter().circle_filled(centro, 4.0 + 3.0 * k, crate::tema::con_alfa(color, 0.35));
                 ui.painter().circle_filled(centro, 4.0, color);
                 ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
-            }
-        }
-        if !self.demo && self.acceso.is_none() {
-            let ch = Chip::new("Web automática", Estilo::Chip, Tam::Pequeno)
-                .etiqueta("Configurar la actualización automática de la web al publicar");
-            let tam = ch.tamano(ui);
-            x -= tam.x + 6.0;
-            let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
-            if ch.pintar(ui, &mut self.anim, Id::unique("web-auto"), rr, marco::TEXTO).clicked() {
-                self.dialogo = Some(Dialogo::WebAutomatica);
-            }
-        }
-        if !self.demo && self.acceso.is_none() {
-            let ch = Chip::new("Compartir acceso", Estilo::Chip, Tam::Pequeno).etiqueta(
-                "Crear un archivo de acceso cifrado para que otra persona del equipo se conecte",
-            );
-            let tam = ch.tamano(ui);
-            x -= tam.x + 6.0;
-            let rr = Rect::from_min_size(pos2(x, base - tam.y * 0.5), tam);
-            if ch
-                .pintar(ui, &mut self.anim, Id::unique("compartir-acceso"), rr, marco::TEXTO)
-                .clicked()
-            {
-                self.dialogo = Some(Dialogo::CompartirAcceso);
             }
         }
         // «Borradores (n)»: solo si hay alguno sin publicar; vuelve a abrir el cajón
